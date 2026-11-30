@@ -67,7 +67,8 @@ def test_predict_and_summarize_conditions():
     logits = predict_conditions(model, imgs, conds, torch.device("cpu"), amp=False, batch_size=4)
     assert set(logits) == {"none", "low_2", "low_4", "high_2", "high_4"}
     assert all(v.shape == (6, 4) for v in logits.values())
-    labels, obs = np.array([0, 1, 2, 3, 0, 1]), np.array([1, 1, 2, 3, 4, 5])
+    # fotos 0 e 1 são da mesma observação, logo têm o mesmo rótulo; as 4 classes presentes
+    labels, obs = np.array([0, 0, 2, 3, 0, 1]), np.array([1, 1, 2, 3, 4, 5])
     df = summarize_conditions(logits, labels, obs, 4)
     assert len(df) == 10 and set(df["nivel"]) == {"photo", "observation"}
     assert df.loc[df["condicao"] == "low_4", "raio"].iloc[0] == 4
