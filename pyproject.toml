@@ -16,7 +16,6 @@ dependencies = [
     "timm",
     "numpy>=2.0",  # np.bitwise_count (deduplicação por dHash)
     "pandas",
-    "scikit-learn",
     "matplotlib",
     "pyyaml",
     "requests",

@@ -15,7 +15,7 @@ O objetivo é avaliar se a incorporação dos mecanismos de gating orientados à
 - Localização inicial da coleta: Distrito Federal, Brasil.
 - Seleção das classes: espécies cuja ocorrência nativa no Cerrado seja validada.
 - Modelo de referência: arquitetura baseline de classificação.
-- Modelo experimental: baseline modificado com o mecanismo de gating do GmNet.
+- Modelo experimental: GmNet-S3, com o mecanismo de gating do GmNet; baseline: StarNet-S4, de porte comparável (decisão em `docs/decisoes.md`).
 - Comparação: mesmas condições experimentais, conjunto de dados e divisões de treinamento, validação e teste.
 
 A hipótese de pesquisa é se a incorporação de mecanismos de gating orientados à frequência, conforme propostos pelo GmNet, melhora o desempenho de redes neurais leves na classificação de imagens de espécies vegetais nativas do Cerrado.
@@ -119,7 +119,7 @@ O desenvolvimento será dividido nas seguintes etapas:
 2. Validação das espécies e das licenças.
 3. Construção do conjunto de dados.
 4. Implementação e treinamento do baseline.
-5. Implementação e treinamento do modelo com gating do GmNet (desenho exato pendente: ver `docs/decisoes.md`).
+5. Implementação e treinamento do modelo com gating do GmNet (GmNet-S3 com pré-treino no ImageNet-1K; desenho decidido em `docs/decisoes.md`).
 6. Avaliação comparativa.
 7. Análise dos erros e elaboração dos resultados.
 

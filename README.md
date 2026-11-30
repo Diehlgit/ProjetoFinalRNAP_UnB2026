@@ -8,7 +8,31 @@ Este projeto investiga se os mecanismos de gating orientados à frequência prop
 classificação de imagens de espécies vegetais nativas do Cerrado, a partir de observações do
 iNaturalist no Distrito Federal.
 
-> Status: em desenvolvimento. Nenhum resultado foi obtido até o momento.
+> Status: experimentos concluídos; artigo em fase final. Decisões e resultados intermediários
+> (inclusive as propostas descartadas) estão em `docs/decisoes.md`.
+
+## Resultados (resumo)
+
+- **Dataset** `cerrado_df_v1`: 30 espécies nativas do Cerrado observadas no DF (iNaturalist,
+  licença verificada foto a foto, ocorrência nativa validada na Flora e Funga do Brasil),
+  2.507 observações e 6.267 fotos, divisão 70/15/15 por observação.
+- **GmNet-S3 vs. StarNet-S4** (fine-tuning a partir do ImageNet-1K, 5 sementes): macro-F1 por
+  foto no teste de 85,1 ± 0,6% vs. 83,6 ± 1,2% — modelos comparáveis.
+- **Sensibilidade a frequências**: com as baixas frequências removidas (*high-pass*), o
+  GmNet-S3 preserva mais desempenho (F1 relativo médio 0,359 vs. 0,317); com as altas
+  removidas (*low-pass*), os dois se comportam de forma semelhante.
+
+## Notebooks
+
+| Notebook | Conteúdo |
+|----------|----------|
+| `00_setup_colab` | Preparação do ambiente no Colab (modos `upload` e `git`) |
+| `01_dataset_audit` | Auditoria do dataset construído |
+| `02_train_gmnet` | Fine-tuning do GmNet-S3 (5 sementes) |
+| `03_train_starnet` | Fine-tuning da StarNet-S4 (baseline, 5 sementes) |
+| `05_frequency_analysis` | Sensibilidade a frequências dos modelos treinados |
+
+O número 04 pertencia a uma exploração descartada (ver `docs/decisoes.md`).
 
 ## Estrutura
 
