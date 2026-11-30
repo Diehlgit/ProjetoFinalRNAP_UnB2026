@@ -369,7 +369,6 @@ mas não estabelecida, para o GmNet-S3. Essa equivalência é obtida com custo s
 GmNet-S3 tem 4,5\% mais parâmetros e cerca de 0,1 G FLOPs a mais que a StarNet-S4
 (Tabela~\ref{tab:modelos}), e o tempo médio por época de treino na T4 foi semelhante (38~s
 contra 37~s na semente 2026).
-% TODO: teste estatístico pareado (pendente em docs/decisoes.md).
 
 Em ambos os modelos, a avaliação por observação, que combina as fotos de uma mesma planta,
 eleva o macro-F1 em cerca de 8 pontos em relação à avaliação por foto, o que indica que
@@ -435,7 +434,6 @@ entre sementes é menor (desvio de 1,9 ponto contra 5,1 da StarNet-S4 em $r = 16
 \emph{low-pass}, as curvas quase se sobrepõem: a diferença média do resumo é de
 $+0{,}013 \pm 0{,}020$, abaixo de 0,01 em quatro das cinco sementes; em $r = 16$ o
 GmNet-S3 fica à frente, e em $r = 4$, com os dois modelos perto do acaso, a StarNet-S4.
-% TODO: teste estatístico (pendente em docs/decisoes.md).
 
 A comparação entre os dois filtros orienta a interpretação. Se o GmNet-S3 apenas tolerasse
 melhor imagens fora da distribuição de treino, a vantagem apareceria de forma semelhante
@@ -456,7 +454,6 @@ essas diferenças por espécie são ruidosas e não foram exploradas além disso
 
 % =====================================================================
 \section{Conclusões}
-% STATUS: resposta à pergunta de pesquisa redigida pela IA; revisar.
 
 Este trabalho construiu um conjunto de dados reprodutível de 30 espécies nativas do
 Cerrado a partir de observações do iNaturalist no Distrito Federal, com licença
@@ -482,7 +479,7 @@ de forma diferente e mais eficaz nas altas frequências, com ganho pequeno e nã
 estabelecido estatisticamente no desempenho global, e essa diferença não pode ser
 atribuída apenas ao mecanismo de gating.
 
-Isolar a contribuição do gating exigiria uma ablação, isto é, comparar o GmNet-S3 com e
+Isolar a contribuição do gating exigiria comparar o GmNet-S3 com e
 sem a multiplicação no bloco. Como não há pesos ImageNet de um GmNet sem gating, e
 retirar o gating de uma rede pré-treinada com ele mediria o efeito de removê-lo de uma rede
 adaptada a ele, essa comparação teria de ser feita com treino do zero, o que exige muito
@@ -490,10 +487,9 @@ mais dados e recursos computacionais do que os disponíveis neste trabalho. Ampl
 não resolveria a falta de dados: um levantamento com os mesmos filtros mostrou que,
 estendendo a consulta do DF a Goiás, Mato Grosso e Mato Grosso do Sul, apenas 10 espécies
 nativas do Cerrado atingem 150 observações elegíveis, e as 30 classes do conjunto atual
-passam de 2.871 para 4.314 observações. A ablação com treino do zero, em um conjunto de
+passam de 2.871 para 4.314 observações. O treinamento do zero, em um conjunto de
 dados maior (por exemplo, abrangendo todo o bioma), fica como trabalho futuro.
-% TODO: outros trabalhos futuros (ex.: espectro das ativações com e sem gating, separação
-% por observador).
+% TODO: outros trabalhos futuros (ex.: espectro das ativações com e sem gating).
 
 \bibliography{references}
 
