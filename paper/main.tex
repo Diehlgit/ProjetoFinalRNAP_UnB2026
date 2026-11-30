@@ -64,9 +64,12 @@ imagens de espécies vegetais nativas do Cerrado?}
 Até o momento, as contribuições deste trabalho são: (i) um conjunto de dados de 30
 espécies nativas do Cerrado observadas no Distrito Federal, construído de forma
 reprodutível a partir do iNaturalist, com licença verificada foto a foto e validação da
-ocorrência nativa na Flora e Funga do Brasil \cite{floradobrasil393433}; e (ii) uma
+ocorrência nativa na Flora e Funga do Brasil \cite{floradobrasil393433}; (ii) uma
 comparação, sob condições idênticas e com cinco sementes, entre o GmNet-S3 e a
-StarNet-S4 \cite{ma2024starnet}, modelo leve de porte semelhante que serve de baseline.
+StarNet-S4 \cite{ma2024starnet}, modelo leve de porte semelhante que serve de baseline; e
+(iii) uma análise da sensibilidade dos dois modelos, após o \emph{fine-tuning}, à remoção
+de faixas de frequência das imagens, que verifica nos dados do Cerrado o comportamento
+espectral que motiva o GmNet.
 % TODO: parágrafo final com o resultado principal e a organização do artigo.
 
 % =====================================================================
@@ -128,7 +131,10 @@ A hipótese investigada é que o mecanismo de gating orientado à frequência do
 desempenho de redes neurais leves na classificação de imagens de espécies vegetais nativas
 do Cerrado. A hipótese é avaliada comparando o GmNet-S3 com um baseline de porte
 semelhante, ambos com pré-treino no ImageNet-1K, com os mesmos dados, divisões e protocolo
-de avaliação (Seção~\ref{sec:comp1}).
+de avaliação (Seção~\ref{sec:comp1}). Como a hipótese diz respeito ao aproveitamento de
+componentes de frequência, e acurácias semelhantes não implicam o mesmo uso da informação
+espectral, os modelos treinados são também avaliados em imagens filtradas no domínio da
+frequência (Seção~\ref{sec:freq}).
 
 \subsection{Construção do conjunto de dados}
 \label{sec:dataset}
@@ -279,6 +285,32 @@ no domínio do Cerrado, mas \emph{não isola} o efeito do gating: além da forma
 (GmNet-S3: profundidades [3, 3, 8, 3]; StarNet-S4: [3, 3, 12, 5]), no uso de normalização
 em lote e \emph{layer scale} no bloco e na receita de pré-treino no ImageNet.
 
+\subsection{Análise de sensibilidade a frequências}
+\label{sec:freq}
+
+Os modelos treinados na Seção~\ref{sec:comp1} (cinco sementes cada, com o
+\emph{checkpoint} selecionado na validação) são avaliados, sem novo treino, nas imagens de
+teste filtradas. O protocolo foi fixado antes de os resultados serem observados. Após o
+pré-processamento de avaliação, cada canal da imagem de $224\times224$ pixels é
+transformado por FFT 2D e multiplicado por uma máscara circular ideal de raio $r$, em
+índices de frequência (ciclos por imagem; $r = 112$ corresponde à frequência de Nyquist
+em cada eixo). O filtro \emph{low-pass} mantém apenas as frequências de raio até $r$; o
+\emph{high-pass} remove essas frequências, mas preserva a média de cada canal, para que a imagem
+não se reduza a um quadro uniforme. Usam-se $r \in \{4, 8, 16, 32, 64, 112\}$, o filtro é
+aplicado no espaço de pixels, antes da normalização, e os valores não são recortados
+depois dele, o que reintroduziria frequências removidas. Com $r = 16$, por exemplo, o
+\emph{high-pass} conserva apenas estruturas com período menor que cerca de 14 pixels, como
+texturas, nervuras e bordas.
+
+A medida principal é o macro-F1 por foto na imagem filtrada dividido pelo macro-F1 na
+imagem original (F1 relativo), calculado em cada execução e resumido pela média e pelo
+desvio padrão entre as sementes. Cada curva (um filtro, um modelo) é resumida pela média
+do F1 relativo entre os raios. Para a análise por espécie, foi fixada de antemão a condição
+\emph{low-pass} com $r = 16$. As imagens filtradas estão fora da distribuição de treino, e
+por isso os valores absolutos têm pouco significado: o interesse está na comparação entre
+os modelos. Como na Seção~\ref{sec:comp1}, uma diferença entre eles não pode ser atribuída
+apenas ao gating.
+
 \subsection{Reprodutibilidade}
 
 O código, as configurações, os manifestos do conjunto de dados e os notebooks com as
@@ -286,7 +318,9 @@ saídas das execuções estão disponíveis em
 \url{https://github.com/Diehlgit/ProjetoFinalRNAP_UnB2026}. Os experimentos foram
 executados no Google Colab (GPU NVIDIA Tesla T4) a partir de \emph{commits} identificados
 do repositório, e cada execução registra o \emph{commit}, as versões dos pacotes, a GPU e
-a semente.
+a semente. A análise de frequências foi executada na CPU do Colab, sem precisão mista;
+nessas condições, a avaliação sem filtro reproduz as métricas de teste do treino com
+diferença máxima de 0,5 ponto percentual por execução.
 
 % =====================================================================
 \section{Experimentos}
@@ -348,9 +382,81 @@ espécies de \emph{Qualea} entre as mais difíceis sugere confusão entre espéc
 congêneres, hipótese que ainda deve ser verificada nas matrizes de confusão.
 % TODO: figura com curvas de validação e/ou matriz de confusão; análise de erros.
 
+\subsection{Sensibilidade a frequências}
+
+A Fig.~\ref{fig:freq} mostra o F1 relativo em função do raio, e a
+Tabela~\ref{tab:freq}, o macro-F1 absoluto nas condições mais informativas. Os dois filtros
+levam a resultados diferentes.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{frequencia_curvas.png}
+  \caption{Macro-F1 por foto no teste, relativo à imagem original, em imagens filtradas
+  (média entre 5 sementes; faixa: $\pm$ 1 desvio padrão). Esquerda: \emph{low-pass} (mantém
+  frequências de raio $\leq r$). Direita: \emph{high-pass} (remove frequências de raio $\leq r$,
+  preservando a média de cada canal).}
+  \label{fig:freq}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Macro-F1 por foto no teste em imagens filtradas (\%, média $\pm$ desvio padrão
+  em 5 sementes) e resumo de cada curva (F1 relativo médio entre os raios).}
+  \label{tab:freq}
+  \begin{tabular}{lcc}
+    \toprule
+    Condição & StarNet-S4 & GmNet-S3 \\
+    \midrule
+    Original$^a$ & $83{,}6 \pm 1{,}2$ & $85{,}0 \pm 0{,}6$ \\
+    \emph{High-pass}, $r = 4$ & $74{,}9 \pm 2{,}6$ & $78{,}4 \pm 0{,}7$ \\
+    \emph{High-pass}, $r = 8$ & $59{,}6 \pm 4{,}6$ & $66{,}0 \pm 1{,}1$ \\
+    \emph{High-pass}, $r = 16$ & $18{,}0 \pm 5{,}1$ & $31{,}8 \pm 1{,}9$ \\
+    \emph{Low-pass}, $r = 16$ & $24{,}0 \pm 4{,}6$ & $30{,}1 \pm 3{,}4$ \\
+    \emph{Low-pass}, $r = 32$ & $51{,}9 \pm 2{,}1$ & $53{,}8 \pm 2{,}9$ \\
+    \emph{Low-pass}, $r = 64$ & $73{,}6 \pm 1{,}9$ & $76{,}5 \pm 0{,}8$ \\
+    \midrule
+    Resumo \emph{high-pass} & $0{,}317 \pm 0{,}018$ & $0{,}359 \pm 0{,}006$ \\
+    Resumo \emph{low-pass} & $0{,}501 \pm 0{,}015$ & $0{,}514 \pm 0{,}019$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  {\footnotesize $^a$ Avaliação na CPU, sem precisão mista; difere da
+  Tabela~\ref{tab:resultados} em até 0,1 ponto na média.\par}
+\end{table}
+
+No \emph{high-pass}, o GmNet-S3 preserva mais desempenho quando restam apenas as frequências
+médias e altas. A diferença se concentra em $r = 8$ e $r = 16$: com $r = 16$, o GmNet-S3
+mantém cerca de 37\% do macro-F1 original, contra cerca de 21\% da StarNet-S4, e o padrão
+se repete na avaliação por observação (macro-F1 de 36,8\% contra 19,1\%). A partir de
+$r = 32$, os dois modelos ficam no nível do acaso (1/30). O resumo da curva é maior para o
+GmNet-S3 nas cinco sementes, com diferenças entre $+0{,}018$ e $+0{,}068$, e a variação
+entre sementes é menor (desvio de 1,9 ponto contra 5,1 da StarNet-S4 em $r = 16$). No
+\emph{low-pass}, as curvas quase se sobrepõem: a diferença média do resumo é de
+$+0{,}013 \pm 0{,}020$, abaixo de 0,01 em quatro das cinco sementes; em $r = 16$ o
+GmNet-S3 fica à frente, e em $r = 4$, com os dois modelos perto do acaso, a StarNet-S4.
+% TODO: teste estatístico (pendente em docs/decisoes.md).
+
+A comparação entre os dois filtros orienta a interpretação. Se o GmNet-S3 apenas tolerasse
+melhor imagens fora da distribuição de treino, a vantagem apareceria de forma semelhante
+nos dois filtros; ela se concentra no \emph{high-pass}. E se ele dependesse mais das altas
+frequências, perderia mais desempenho quando elas são removidas, o que o \emph{low-pass} não
+mostra. Assim, o GmNet-S3 extrai mais informação discriminativa das faixas médias e altas
+quando elas são a única informação disponível, sem depender mais delas do que a
+StarNet-S4. Esse é o comportamento que \citeonline{wang2026gmnet} relatam no ImageNet,
+melhor desempenho nas altas frequências e semelhante nas baixas, agora observado após o
+\emph{fine-tuning} em espécies do Cerrado.
+
+Na análise por espécie (\emph{low-pass}, $r = 16$), a perda de F1 é grande para quase todas as
+classes nos dois modelos, e o GmNet-S3 perde menos em 21 das 30. \emph{Gomphrena
+arborescens} e \emph{Sphagneticola trilobata} estão entre as três espécies menos afetadas
+nos dois modelos, e \emph{Pontederia crassipes} foi a mais afetada nos dois (queda de F1 de
+0,83 no GmNet-S3 e 0,88 na StarNet-S4). Com 11 a 63 fotos de teste por classe,
+essas diferenças por espécie são ruidosas e não foram exploradas além disso.
+
 % =====================================================================
 \section{Conclusões}
-% STATUS: parcial. Falta responder à pergunta de pesquisa.
+% STATUS: resposta à pergunta de pesquisa redigida pela IA; revisar.
 
 Este trabalho construiu um conjunto de dados reprodutível de 30 espécies nativas do
 Cerrado a partir de observações do iNaturalist no Distrito Federal, com licença
@@ -363,7 +469,18 @@ do baseline, com porte semelhante e menor variação entre sementes.
 Esse resultado mostra que o GmNet é competitivo em um domínio de granularidade fina e com
 poucos dados, mas ainda não permite atribuir a diferença ao mecanismo de gating, uma vez
 que os modelos diferem também em outros aspectos da arquitetura e do pré-treino.
-% TODO: resposta à pergunta de pesquisa.
+
+A análise de sensibilidade a frequências acrescenta uma diferença que a acurácia não
+mostra: quando as baixas frequências são removidas, o GmNet-S3 preserva mais desempenho
+que a StarNet-S4 (F1 relativo médio de 0,359 contra 0,317, com vantagem nas cinco
+sementes), enquanto a remoção das altas frequências afeta os dois de forma semelhante. O
+GmNet-S3 aproveita melhor a informação das faixas médias e altas, como texturas e bordas,
+sem depender mais dela, o que reproduz no domínio do Cerrado o comportamento relatado por
+\citeonline{wang2026gmnet} no ImageNet. Quanto à pergunta de pesquisa, os resultados são
+compatíveis com a hipótese, mas não a confirmam: o GmNet-S3 usa a informação espectral
+de forma diferente e mais eficaz nas altas frequências, com ganho pequeno e não
+estabelecido estatisticamente no desempenho global, e essa diferença não pode ser
+atribuída apenas ao mecanismo de gating.
 
 Isolar a contribuição do gating exigiria uma ablação, isto é, comparar o GmNet-S3 com e
 sem a multiplicação no bloco. Como não há pesos ImageNet de um GmNet sem gating, e
