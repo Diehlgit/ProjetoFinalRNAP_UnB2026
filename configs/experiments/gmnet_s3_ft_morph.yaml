@@ -1,0 +1,43 @@
+# GmNet-S3 com a perda por grupo morfológico (docs/decisoes.md, 2026-11-30).
+# Idêntico a gmnet_s3_ft.yaml, exceto `name` e `loss.group_ce` (verificado em
+# tests/test_configs.py). Comparado com as 5 sementes já treinadas do gmnet_s3_ft.
+name: gmnet_s3_ft_morph
+
+dataset:
+  name: cerrado_df_v1
+  manifest: data/manifests/images.csv   # relativo à raiz do repositório
+
+model:
+  arch: gmnet_s3
+  pretrained: gmnet_s3                  # chave em configs/pretrained.yaml
+  drop_path_rate: 0.0
+
+data:
+  img_size: 224
+  resize: 256                           # validação/teste: lado menor 256 + recorte central 224
+  train_crop_scale: [0.25, 1.0]         # RandomResizedCrop
+  batch_size: 64
+  num_workers: 2                        # o Colab gratuito tem 2 CPUs
+
+optim:
+  lr: 5.0e-4
+  weight_decay: 0.05                    # não aplicado a vieses, BN e gamma
+  betas: [0.9, 0.999]
+
+schedule:
+  epochs: 50
+  warmup_epochs: 5
+  min_lr: 1.0e-6
+
+loss:
+  label_smoothing: 0.1
+  group_ce:                             # L = CE + lambda * CE dentro do grupo da classe correta
+    lambda: 1.0
+    groups_file: morph_groups.csv       # relativo ao diretório do manifesto (notebook 06)
+
+train:
+  amp: true
+  selection_metric: macro_f1            # macro-F1 por foto na validação
+  grad_clip: null
+
+seeds: [2026, 2027, 2028, 2029, 2030]   # as mesmas do gmnet_s3_ft

@@ -20,6 +20,14 @@ def test_baseline_and_gmnet_differ_only_in_model():
     assert a == b
 
 
+def test_morph_differs_from_gmnet_only_in_group_loss():
+    a, b = _load("gmnet_s3_ft.yaml"), _load("gmnet_s3_ft_morph.yaml")
+    group = b["loss"].pop("group_ce")
+    assert group["lambda"] == 1.0 and group["groups_file"] == "morph_groups.csv"
+    a.pop("name"), b.pop("name")
+    assert a == b
+
+
 def test_pretrained_entries_exist_for_each_experiment():
     pretrained = yaml.safe_load((ROOT / "configs/pretrained.yaml").read_text(encoding="utf-8"))
     for f in EXPERIMENTS.glob("*.yaml"):
