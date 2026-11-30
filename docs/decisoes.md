@@ -38,6 +38,7 @@ Itens **pendentes** não devem ser assumidos na implementação até serem decid
 | 2026-11-24 | **Receita do zero (provisória)**: 100 épocas, warmup 10, LR 1e-3; demais hiperparâmetros e aumentos iguais aos do fine-tuning. **Piloto** com 1 semente (2026) por variante antes de decidir o número de sementes. | Do zero são necessárias mais épocas e LR maior; o piloto verifica a convergência antes de gastar GPU. Ajustes valem igualmente para as duas variantes. |
 | 2026-11-26 | **Piloto da ablação do zero posto de lado** (notebook 04, semente 2026): teste macro-F1 por foto 0,553 com gating vs. 0,549 sem; por observação 0,687 vs. 0,701. As duas variantes sobreajustam (perda de treino ~0,77, próxima do mínimo de ~0,64 com *label smoothing*; validação estável em ~2,0 desde a época ~20). | Com ~4,3 mil fotos de treino, os modelos do zero são fracos demais para servir de medida do gating. Decisão do autor: não usá-los na análise de frequência; retreinar com mais dados fica como caminho futuro. |
 | 2026-11-26 | **Análise de sensibilidade a frequências** (notebook 05, `evaluation/frequency.py`) dos modelos de fine-tuning (GmNet-S3 e StarNet-S4, 5 sementes cada, `best.pt`), sem treino. Protocolo fixado antes dos resultados: teste com o pré-processamento de avaliação; filtro no espaço de pixels antes da normalização; FFT 2D com máscara circular ideal; passa-baixa (≤ *r*) e passa-alta (> *r*, mantendo a média de cada canal), *r* ∈ {4, 8, 16, 32, 64, 112}, sem recorte de valores; medida principal: macro-F1 por foto relativo à imagem original, média ± desvio entre sementes, resumido pela média entre os raios; por espécie na condição passa-baixa *r* = 16. Conferência: sem filtro, deve reproduzir o `metrics.json` do treino. **Limitações**: imagens filtradas fora da distribuição (comparar entre modelos, não valores absolutos); GmNet e StarNet diferem em mais do que o gating. | A hipótese trata do uso de frequências (texturas, bordas); acurácia igual não implica uso igual. Reaproveita os modelos treinados (custo de minutos de GPU). Os modelos do zero ficaram de fora (ver linha anterior); a inspeção interna dos mapas de ativação foi adiada pelo autor. |
+| 2026-11-30 | **Ablação do gating do zero descartada** e retirada do trabalho: notebook 04 e configs `gmnet_s3_scratch` / `gmnet_s3_nogate_scratch` removidos; o resultado do piloto não é usado no artigo. O parâmetro `gating` foi retirado de `gmnet.py` e de `factory.py`, que voltaram a seguir o código oficial (alterações documentadas no cabeçalho de `gmnet.py`). No artigo, a ablação aparece só nas limitações e nos trabalhos futuros, com o motivo. | Treinar do zero exige muito mais dados e GPU do que o disponível. O levantamento de 2026-11-30 (`reports/levantamento_centro_oeste/`) mostrou que ampliar a coleta para o Centro-Oeste não resolve: com DF + GO + MT + MS, só 10 espécies nativas do Cerrado passam de 150 observações elegíveis (6 de 200); as 30 classes do v1 crescem de 2871 para 4314 observações (+50%). Decisão do autor. O dataset `cerrado_df_v1` é mantido. |
 
 ## Pendentes
 
@@ -46,13 +47,12 @@ Itens **pendentes** não devem ser assumidos na implementação até serem decid
 - [ ] **Artigos correlatos adicionais da ICLR 2026** (até 4 no total).
 
 ### Modelos e comparação
-- [ ] **Ablação do gating do zero com mais dados** (caminho futuro; p. ex. ampliar além do DF com menos classes, para mais imagens por classe). O piloto com o dataset atual sobreajustou.
 - [ ] **Espectro dos mapas de ativação** antes/depois do gating dentro dos blocos (adiado pelo autor).
 - [ ] **Critério de "leve"**: limite de parâmetros/FLOPs; reportar latência?
 - [ ] **Inovação explícita** sobre o artigo. Candidata: a análise de sensibilidade a frequências (notebook 05) em plantas do Cerrado após fine-tuning; decisão final do autor depois dos resultados.
 
 ### Avaliação
-- [ ] Teste estatístico (adiado pelo autor em favor da ablação do gating; proposta: pareado por observação no teste, por semente, e pareado entre sementes; vale para (b) e para a ablação).
+- [ ] Teste estatístico (adiado pelo autor; proposta: pareado por observação no teste, por semente, e pareado entre sementes, para a comparação (b)).
 - [ ] Orçamento de GPU (Colab gratuito ou Pro).
 - [ ] Hiperparâmetros de fine-tuning: os de `configs/experiments/gmnet_s3_ft.yaml` são um ponto de partida, a revisar após a primeira execução.
 

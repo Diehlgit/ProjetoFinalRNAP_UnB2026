@@ -1,0 +1,259 @@
+region,taxon_id,inat_name,n_obs,status
+DF,464113,Caryocar brasiliense,334,incluida
+DF,461331,Calliandra dysantha,319,incluida
+DF,169944,Tridax procumbens,175,excluida
+DF,336439,Palicourea rigida,158,incluida
+DF,601744,Kielmeyera coriacea,118,incluida
+DF,803013,Dalbergia miscolobium,118,incluida
+DF,355670,Jacaranda ulei,117,incluida
+DF,803563,Qualea grandiflora,117,incluida
+DF,246102,Sphagneticola trilobata,111,incluida
+DF,560898,Eugenia dysenterica,109,incluida
+DF,909989,Solanum falciforme,95,incluida
+DF,132451,Tithonia diversifolia,90,excluida
+DF,153005,Qualea parviflora,90,incluida
+DF,743433,Eriotheca pubescens,89,incluida
+DF,77494,Ipomoea cairica,87,incluida
+DF,182116,Zeyheria montana,79,incluida
+DF,84748,Periandra mediterranea,78,incluida
+DF,154979,Mauritia flexuosa,69,incluida
+DF,335921,Syagrus comosa,69,incluida
+DF,285566,Miconia albicans,68,incluida
+DF,628857,Ouratea hexasperma,68,incluida
+DF,831277,Miconia fallax,65,excluida
+DF,840224,Vochysia elliptica,58,incluida
+DF,962637,Pontederia crassipes,56,incluida
+DF,139358,Copaifera langsdorffii,55,incluida
+DF,56739,Ricinus communis,54,excluida
+DF,127676,Bixa orellana,53,incluida
+DF,748681,Vellozia squamata,53,incluida
+DF,48651,Cosmos sulphureus,51,excluida
+DF,166894,Piper aduncum,51,incluida
+DF,481786,Brosimum gaudichaudii,51,incluida
+DF,851534,Gomphrena arborescens,51,incluida
+DF,366058,Syagrus flexuosa,50,incluida
+DF,427620,Erythrina speciosa,50,incluida
+DF,487526,Vochysia thyrsoidea,50,incluida
+DF + capitais,464113,Caryocar brasiliense,346,incluida
+DF + capitais,461331,Calliandra dysantha,323,incluida
+DF + capitais,169944,Tridax procumbens,191,excluida
+DF + capitais,336439,Palicourea rigida,168,incluida
+DF + capitais,803563,Qualea grandiflora,126,incluida
+DF + capitais,601744,Kielmeyera coriacea,121,incluida
+DF + capitais,246102,Sphagneticola trilobata,120,incluida
+DF + capitais,803013,Dalbergia miscolobium,119,incluida
+DF + capitais,355670,Jacaranda ulei,117,incluida
+DF + capitais,560898,Eugenia dysenterica,110,incluida
+DF + capitais,77494,Ipomoea cairica,98,incluida
+DF + capitais,153005,Qualea parviflora,95,incluida
+DF + capitais,909989,Solanum falciforme,95,incluida
+DF + capitais,132451,Tithonia diversifolia,91,excluida
+DF + capitais,743433,Eriotheca pubescens,91,incluida
+DF + capitais,154979,Mauritia flexuosa,86,incluida
+DF + capitais,285566,Miconia albicans,86,incluida
+DF + capitais,182116,Zeyheria montana,81,incluida
+DF + capitais,335921,Syagrus comosa,80,incluida
+DF + capitais,84748,Periandra mediterranea,78,incluida
+DF + capitais,327909,Turnera subulata,74,incluida
+DF + capitais,628857,Ouratea hexasperma,70,incluida
+DF + capitais,831277,Miconia fallax,69,excluida
+DF + capitais,56739,Ricinus communis,66,excluida
+DF + capitais,563874,Duguetia furfuracea,65,incluida
+DF + capitais,127676,Bixa orellana,64,incluida
+DF + capitais,962637,Pontederia crassipes,60,incluida
+DF + capitais,139358,Copaifera langsdorffii,59,incluida
+DF + capitais,430431,Pavonia rosa-campestris,58,incluida
+DF + capitais,840224,Vochysia elliptica,58,incluida
+DF + capitais,48651,Cosmos sulphureus,57,excluida
+DF + capitais,84547,Cipura paludosa,55,incluida
+DF + capitais,481786,Brosimum gaudichaudii,55,incluida
+DF + capitais,748681,Vellozia squamata,54,incluida
+DF + capitais,786003,Annona crassiflora,53,incluida
+DF + capitais,166894,Piper aduncum,52,incluida
+DF + capitais,62924,Catharanthus roseus,51,revisao_manual
+DF + capitais,851534,Gomphrena arborescens,51,incluida
+DF + capitais,366058,Syagrus flexuosa,50,incluida
+DF + capitais,427620,Erythrina speciosa,50,incluida
+DF + capitais,487526,Vochysia thyrsoidea,50,incluida
+DF + capitais,555893,Xylopia aromatica,50,incluida
+DF + capitais,902203,Davilla elliptica,50,incluida
+DF + GO,461331,Calliandra dysantha,421,incluida
+DF + GO,464113,Caryocar brasiliense,387,incluida
+DF + GO,336439,Palicourea rigida,265,incluida
+DF + GO,169944,Tridax procumbens,197,excluida
+DF + GO,154979,Mauritia flexuosa,179,incluida
+DF + GO,803563,Qualea grandiflora,157,incluida
+DF + GO,355670,Jacaranda ulei,147,incluida
+DF + GO,84748,Periandra mediterranea,129,incluida
+DF + GO,601744,Kielmeyera coriacea,128,incluida
+DF + GO,153005,Qualea parviflora,127,incluida
+DF + GO,560898,Eugenia dysenterica,122,incluida
+DF + GO,246102,Sphagneticola trilobata,119,incluida
+DF + GO,803013,Dalbergia miscolobium,118,incluida
+DF + GO,909989,Solanum falciforme,116,incluida
+DF + GO,285566,Miconia albicans,108,incluida
+DF + GO,182116,Zeyheria montana,105,incluida
+DF + GO,840224,Vochysia elliptica,104,incluida
+DF + GO,77494,Ipomoea cairica,102,incluida
+DF + GO,904316,Justicia lanstyakii,100,incluida
+DF + GO,132451,Tithonia diversifolia,97,excluida
+DF + GO,327909,Turnera subulata,97,incluida
+DF + GO,743433,Eriotheca pubescens,93,incluida
+DF + GO,335921,Syagrus comosa,89,incluida
+DF + GO,563845,Anacardium humile,81,incluida
+DF + GO,563886,Hancornia speciosa,79,incluida
+DF + GO,748681,Vellozia squamata,78,incluida
+DF + GO,84547,Cipura paludosa,77,incluida
+DF + GO,628857,Ouratea hexasperma,75,incluida
+DF + GO,850786,Miconia ferruginata,75,incluida
+DF + GO,558378,Paepalanthus chiquitensis,74,incluida
+DF + GO,851539,Pterandra pyroidea,74,incluida
+DF + GO,481786,Brosimum gaudichaudii,72,incluida
+DF + GO,555893,Xylopia aromatica,72,incluida
+DF + GO,430431,Pavonia rosa-campestris,70,incluida
+DF + GO,56739,Ricinus communis,67,excluida
+DF + GO,481785,Dalechampia caperonioides,66,incluida
+DF + GO,831277,Miconia fallax,66,excluida
+DF + GO,127676,Bixa orellana,65,incluida
+DF + GO,487526,Vochysia thyrsoidea,65,incluida
+DF + GO,139358,Copaifera langsdorffii,64,incluida
+DF + GO,48651,Cosmos sulphureus,63,excluida
+DF + GO,62859,Psidium guajava,63,excluida
+DF + GO,803570,Annona monticola,63,incluida
+DF + GO,881413,Sabicea brasiliensis,63,incluida
+DF + GO,276440,Aechmea bromeliifolia,61,incluida
+DF + GO,786003,Annona crassiflora,61,incluida
+DF + GO,826338,Senna rugosa,60,incluida
+DF + GO,851534,Gomphrena arborescens,60,incluida
+DF + GO,166894,Piper aduncum,59,incluida
+DF + GO,430862,Cochlospermum regium,59,incluida
+DF + GO,461869,Palicourea officinalis,59,incluida
+DF + GO,962637,Pontederia crassipes,59,incluida
+DF + GO,126742,Cecropia pachystachya,58,incluida
+DF + GO,481803,Macairea radula,58,incluida
+DF + GO,563874,Duguetia furfuracea,58,incluida
+DF + GO,569672,Augusta longifolia,58,incluida
+DF + GO,910468,Handroanthus coronatus,57,incluida
+DF + GO,347863,Trimezia juncifolia,56,incluida
+DF + GO,366058,Syagrus flexuosa,56,incluida
+DF + GO,899186,Cyrtopodium eugenii,56,incluida
+DF + GO,62924,Catharanthus roseus,55,revisao_manual
+DF + GO,902203,Davilla elliptica,54,incluida
+DF + GO,129103,Emilia fosbergii,53,excluida
+DF + GO,169520,Tabebuia aurea,53,incluida
+DF + GO,552662,Bowdichia virgilioides,53,incluida
+DF + GO,705263,Lepidaploa aurea,53,incluida
+DF + GO,1061459,Manihot peltata,53,incluida
+DF + GO,427620,Erythrina speciosa,52,incluida
+DF + GO,460841,Alstroemeria gardneri,51,incluida
+DF + GO,130872,Schinus terebinthifolia,50,incluida
+DF + GO,701984,Salvertia convallariodora,50,incluida
+DF + GO,833549,Salacia crassifolia,50,incluida
+DF + GO + MT + MS,461331,Calliandra dysantha,443,incluida
+DF + GO + MT + MS,464113,Caryocar brasiliense,418,incluida
+DF + GO + MT + MS,336439,Palicourea rigida,290,incluida
+DF + GO + MT + MS,154979,Mauritia flexuosa,271,incluida
+DF + GO + MT + MS,67511,Attalea phalerata,247,incluida
+DF + GO + MT + MS,169944,Tridax procumbens,237,excluida
+DF + GO + MT + MS,962637,Pontederia crassipes,220,incluida
+DF + GO + MT + MS,803563,Qualea grandiflora,195,incluida
+DF + GO + MT + MS,962649,Pontederia azurea,176,incluida
+DF + GO + MT + MS,285566,Miconia albicans,166,incluida
+DF + GO + MT + MS,153005,Qualea parviflora,155,incluida
+DF + GO + MT + MS,327909,Turnera subulata,149,incluida
+DF + GO + MT + MS,355670,Jacaranda ulei,147,incluida
+DF + GO + MT + MS,601744,Kielmeyera coriacea,140,incluida
+DF + GO + MT + MS,84748,Periandra mediterranea,129,incluida
+DF + GO + MT + MS,560898,Eugenia dysenterica,129,incluida
+DF + GO + MT + MS,246102,Sphagneticola trilobata,126,incluida
+DF + GO + MT + MS,803013,Dalbergia miscolobium,120,incluida
+DF + GO + MT + MS,909989,Solanum falciforme,116,incluida
+DF + GO + MT + MS,126742,Cecropia pachystachya,114,incluida
+DF + GO + MT + MS,84547,Cipura paludosa,113,incluida
+DF + GO + MT + MS,77494,Ipomoea cairica,110,incluida
+DF + GO + MT + MS,56739,Ricinus communis,109,excluida
+DF + GO + MT + MS,182116,Zeyheria montana,108,incluida
+DF + GO + MT + MS,169520,Tabebuia aurea,104,incluida
+DF + GO + MT + MS,840224,Vochysia elliptica,104,incluida
+DF + GO + MT + MS,335921,Syagrus comosa,102,incluida
+DF + GO + MT + MS,132451,Tithonia diversifolia,101,excluida
+DF + GO + MT + MS,430431,Pavonia rosa-campestris,101,incluida
+DF + GO + MT + MS,904316,Justicia lanstyakii,101,incluida
+DF + GO + MT + MS,127676,Bixa orellana,99,incluida
+DF + GO + MT + MS,563874,Duguetia furfuracea,99,incluida
+DF + GO + MT + MS,346357,Copernicia alba,98,excluida
+DF + GO + MT + MS,743433,Eriotheca pubescens,97,incluida
+DF + GO + MT + MS,555893,Xylopia aromatica,96,incluida
+DF + GO + MT + MS,563886,Hancornia speciosa,95,incluida
+DF + GO + MT + MS,481786,Brosimum gaudichaudii,92,incluida
+DF + GO + MT + MS,438210,Cereus bicolor,91,incluida
+DF + GO + MT + MS,563845,Anacardium humile,89,incluida
+DF + GO + MT + MS,603439,Vochysia divergens,89,incluida
+DF + GO + MT + MS,153017,Dipteryx alata,87,incluida
+DF + GO + MT + MS,850786,Miconia ferruginata,87,incluida
+DF + GO + MT + MS,482839,Bromelia balansae,86,incluida
+DF + GO + MT + MS,84585,Curatella americana,85,incluida
+DF + GO + MT + MS,62924,Catharanthus roseus,82,revisao_manual
+DF + GO + MT + MS,430862,Cochlospermum regium,82,incluida
+DF + GO + MT + MS,62859,Psidium guajava,81,excluida
+DF + GO + MT + MS,139358,Copaifera langsdorffii,81,incluida
+DF + GO + MT + MS,628857,Ouratea hexasperma,80,incluida
+DF + GO + MT + MS,748681,Vellozia squamata,79,incluida
+DF + GO + MT + MS,558378,Paepalanthus chiquitensis,78,incluida
+DF + GO + MT + MS,78589,Pistia stratiotes,77,incluida
+DF + GO + MT + MS,244459,Acrocomia aculeata,77,incluida
+DF + GO + MT + MS,122988,Anacardium occidentale,76,incluida
+DF + GO + MT + MS,62811,Carica papaya,75,excluida
+DF + GO + MT + MS,851539,Pterandra pyroidea,74,incluida
+DF + GO + MT + MS,48651,Cosmos sulphureus,73,excluida
+DF + GO + MT + MS,126634,Pyrostegia venusta,73,incluida
+DF + GO + MT + MS,786003,Annona crassiflora,73,incluida
+DF + GO + MT + MS,831277,Miconia fallax,72,excluida
+DF + GO + MT + MS,276440,Aechmea bromeliifolia,71,incluida
+DF + GO + MT + MS,794990,Qualea multiflora,71,incluida
+DF + GO + MT + MS,902203,Davilla elliptica,70,incluida
+DF + GO + MT + MS,61369,Momordica charantia,69,excluida
+DF + GO + MT + MS,210458,Langsdorffia hypogaea,69,incluida
+DF + GO + MT + MS,481803,Macairea radula,69,incluida
+DF + GO + MT + MS,131560,Euphorbia hirta,68,incluida
+DF + GO + MT + MS,481785,Dalechampia caperonioides,66,incluida
+DF + GO + MT + MS,129103,Emilia fosbergii,65,excluida
+DF + GO + MT + MS,487526,Vochysia thyrsoidea,65,incluida
+DF + GO + MT + MS,569672,Augusta longifolia,65,incluida
+DF + GO + MT + MS,53478,Commelina erecta,64,incluida
+DF + GO + MT + MS,826338,Senna rugosa,64,incluida
+DF + GO + MT + MS,803570,Annona monticola,63,incluida
+DF + GO + MT + MS,881413,Sabicea brasiliensis,63,incluida
+DF + GO + MT + MS,166894,Piper aduncum,62,incluida
+DF + GO + MT + MS,552662,Bowdichia virgilioides,62,incluida
+DF + GO + MT + MS,347865,Solanum lycocarpum,61,incluida
+DF + GO + MT + MS,475172,Physocalymma scaberrimum,61,incluida
+DF + GO + MT + MS,701984,Salvertia convallariodora,61,incluida
+DF + GO + MT + MS,851534,Gomphrena arborescens,60,incluida
+DF + GO + MT + MS,347863,Trimezia juncifolia,59,incluida
+DF + GO + MT + MS,461869,Palicourea officinalis,59,incluida
+DF + GO + MT + MS,787921,Tocoyena formosa,59,incluida
+DF + GO + MT + MS,337417,Passiflora cincinnata,58,incluida
+DF + GO + MT + MS,366058,Syagrus flexuosa,57,incluida
+DF + GO + MT + MS,910468,Handroanthus coronatus,57,incluida
+DF + GO + MT + MS,130872,Schinus terebinthifolia,56,incluida
+DF + GO + MT + MS,899186,Cyrtopodium eugenii,56,incluida
+DF + GO + MT + MS,431769,Spiranthera odoratissima,55,incluida
+DF + GO + MT + MS,563887,Hymenaea stigonocarpa,55,incluida
+DF + GO + MT + MS,808333,Handroanthus heptaphyllus,55,incluida
+DF + GO + MT + MS,154538,Guazuma ulmifolia,54,incluida
+DF + GO + MT + MS,902687,Styrax ferrugineus,54,incluida
+DF + GO + MT + MS,1453469,Eulophia maculata,54,excluida
+DF + GO + MT + MS,48363,Tecoma stans,53,excluida
+DF + GO + MT + MS,427620,Erythrina speciosa,53,incluida
+DF + GO + MT + MS,563914,Pouteria ramiflora,53,incluida
+DF + GO + MT + MS,601703,Aspidosperma macrocarpon,53,incluida
+DF + GO + MT + MS,705263,Lepidaploa aurea,53,incluida
+DF + GO + MT + MS,1061459,Manihot peltata,53,incluida
+DF + GO + MT + MS,243726,Dimorphandra mollis,52,incluida
+DF + GO + MT + MS,69977,Byrsonima coccolobifolia,51,incluida
+DF + GO + MT + MS,164081,Ipomoea carnea,51,incluida
+DF + GO + MT + MS,460841,Alstroemeria gardneri,51,incluida
+DF + GO + MT + MS,985710,Thaumatophyllum bipinnatifidum,51,incluida
+DF + GO + MT + MS,364167,Acrocomia totai,50,incluida
+DF + GO + MT + MS,833549,Salacia crassifolia,50,incluida
