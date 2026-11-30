@@ -21,18 +21,10 @@ def verify_checkpoint(path: str | Path, expected_sha256: str) -> None:
 
 
 def build_model(model_cfg: dict, num_classes: int, pretrained_path: str | Path | None) -> nn.Module:
-    """Cria o modelo. `pretrained_path=None` cria com pesos aleatórios (apenas para testes).
-
-    `model_cfg["hf_gate"]` (só GmNet, padrão `False`) liga o realce de altas frequências no
-    gating (docs/decisoes.md, 2026-11-30).
-    """
+    """Cria o modelo. `pretrained_path=None` cria com pesos aleatórios (apenas para testes)."""
     arch = model_cfg["arch"]
     kwargs = {"drop_path_rate": float(model_cfg.get("drop_path_rate", 0.0))}
-    hf_gate = bool(model_cfg.get("hf_gate", False))
-    if hf_gate and arch != "gmnet_s3":
-        raise ValueError(f"hf_gate só é suportado no gmnet_s3, não em {arch}")
     if arch == "gmnet_s3":
-        kwargs["hf_gate"] = hf_gate
         from cerrado_flora.models.gmnet import gmnet_s3, load_pretrained
 
         if pretrained_path is None:
