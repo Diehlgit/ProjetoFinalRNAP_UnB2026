@@ -111,28 +111,3 @@ def test_resume_from_last_checkpoint(tiny_dataset, tmp_path):
     run_experiment(_cfg(epochs=2), 0, *args, log=logs.append)
     assert any("retomando da época 1" in m for m in logs)
     assert len(pd.read_csv(res / "history.csv")) == 2
-
-
-def test_run_experiment_with_group_loss(tiny_dataset, tmp_path):
-    from cerrado_flora.data.morph_groups import save_groups
-    from cerrado_flora.training.losses import GroupCrossEntropy
-    from cerrado_flora.training.train import build_criterion
-
-    save_groups(tiny_dataset / "morph_groups.csv", np.array([0, 0, 1]), ["a", "b", "c"])
-    cfg = _cfg(epochs=1)
-    cfg["loss"]["group_ce"] = {"lambda": 1.0, "groups_file": "morph_groups.csv"}
-    crit = build_criterion(cfg, tiny_dataset / "images.csv", 3)
-    assert isinstance(crit, GroupCrossEntropy) and crit.same_group[0, 1] and not crit.same_group[0, 2]
-    res = tmp_path / "res"
-    r = run_experiment(cfg, 0, tiny_dataset / "images.csv", tiny_dataset, None,
-                       tmp_path / "ckpt", res)
-    assert r["test"]["photo"]["n"] == 6
-    meta = json.loads((res / "run_metadata.json").read_text())
-    assert meta["groups_sha256"] and len(meta["groups_sha256"]) == 64
-
-
-def test_build_criterion_without_group_loss_is_plain_cross_entropy(tiny_dataset):
-    from cerrado_flora.training.train import build_criterion
-
-    crit = build_criterion(_cfg(), tiny_dataset / "images.csv", 3)
-    assert type(crit) is torch.nn.CrossEntropyLoss and crit.label_smoothing == 0.1

@@ -2,7 +2,6 @@
 
 - AdamW (sem weight decay em vieses, BN e `gamma`), warmup linear + cosseno por passo,
   label smoothing, precisão mista (AMP) em GPU.
-- Opcional: perda por grupo morfológico (`loss.group_ce`, ver `training/losses.py`).
 - Checkpoint `last.pt` a cada época (retomada após desconexão do Colab) e `best.pt` pelo
   macro-F1 por foto na validação.
 - O teste é avaliado **uma única vez**, com o melhor checkpoint, ao final.
@@ -25,7 +24,6 @@ import torch.nn.functional as F
 from torch import nn
 
 from cerrado_flora.data.download import sha256_file
-from cerrado_flora.data.morph_groups import load_groups
 from cerrado_flora.evaluation.metrics import (
     confusion_matrix,
     evaluate_logits,
@@ -34,7 +32,6 @@ from cerrado_flora.evaluation.metrics import (
 )
 from cerrado_flora.models.factory import build_model
 from cerrado_flora.training.data import make_loaders, num_classes
-from cerrado_flora.training.losses import GroupCrossEntropy
 from cerrado_flora.utils import run_metadata
 
 
@@ -73,23 +70,6 @@ def _eval_split(logits: np.ndarray, ds, n_classes: int) -> dict:
     m["loss"] = float(F.cross_entropy(torch.from_numpy(logits),
                                       torch.from_numpy(ds.labels).long()).item())
     return m
-
-
-def groups_path(cfg: dict, manifest: str | Path) -> Path | None:
-    """Arquivo de grupos da perda por grupo (relativo ao diretório do manifesto), se houver."""
-    gcfg = cfg["loss"].get("group_ce")
-    return Path(manifest).parent / gcfg["groups_file"] if gcfg else None
-
-
-def build_criterion(cfg: dict, manifest: str | Path, n_classes: int) -> nn.Module:
-    """Entropia cruzada com label smoothing; com `loss.group_ce`, a perda por grupo."""
-    lcfg = cfg["loss"]
-    smoothing = float(lcfg.get("label_smoothing", 0.0))
-    path = groups_path(cfg, manifest)
-    if path is None:
-        return nn.CrossEntropyLoss(label_smoothing=smoothing)
-    return GroupCrossEntropy(load_groups(path, n_classes), float(lcfg["group_ce"]["lambda"]),
-                             smoothing)
 
 
 def _predictions_frame(logits: np.ndarray, ds) -> pd.DataFrame:
@@ -132,7 +112,7 @@ def run_experiment(
         epochs * steps_per_epoch, int(scfg["warmup_epochs"]) * steps_per_epoch,
         float(scfg["min_lr"]) / float(ocfg["lr"])))
     scaler = torch.amp.GradScaler(device.type, enabled=amp)
-    criterion = build_criterion(cfg, manifest, n_classes).to(device)
+    criterion = nn.CrossEntropyLoss(label_smoothing=float(cfg["loss"].get("label_smoothing", 0.0)))
     select = tcfg.get("selection_metric", "macro_f1")
     grad_clip = tcfg.get("grad_clip")
 
@@ -219,7 +199,6 @@ def run_experiment(
         "experiment": cfg["name"], "seed": seed, "config": cfg, "device": str(device),
         "manifest_sha256": sha256_file(Path(manifest)),
         "pretrained_sha256": sha256_file(Path(pretrained_path)) if pretrained_path else None,
-        "groups_sha256": sha256_file(gpath) if (gpath := groups_path(cfg, manifest)) else None,
         "n_classes": n_classes,
         "n_images": {s: len(loaders[s].dataset) for s in loaders},
     })
