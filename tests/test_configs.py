@@ -20,6 +20,13 @@ def test_baseline_and_gmnet_differ_only_in_model():
     assert a == b
 
 
+def test_hfgate_differs_from_gmnet_only_in_hf_gate():
+    a, b = _load("gmnet_s3_ft.yaml"), _load("gmnet_s3_ft_hfgate.yaml")
+    assert b["model"].pop("hf_gate") is True and "hf_gate" not in a["model"]
+    a.pop("name"), b.pop("name")
+    assert a == b
+
+
 def test_pretrained_entries_exist_for_each_experiment():
     pretrained = yaml.safe_load((ROOT / "configs/pretrained.yaml").read_text(encoding="utf-8"))
     for f in EXPERIMENTS.glob("*.yaml"):

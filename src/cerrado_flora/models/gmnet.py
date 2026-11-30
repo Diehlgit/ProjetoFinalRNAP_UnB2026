@@ -7,7 +7,12 @@ acadêmico, com citação. Alterações em relação ao original:
 - removidos `register_model`, `PermuteLienar` e `convert_model` (não usados aqui);
 - `gmnet_s3` com `f12_bn=True` e `dwconv2_bn=True`, a configuração que corresponde ao
   checkpoint público `gmnet_s3.npy` (o código oficial usa `False`; ver docs/decisoes.md);
-- adicionada `load_pretrained`, que carrega o checkpoint `.npy` com segurança.
+- adicionada `load_pretrained`, que carrega o checkpoint `.npy` com segurança;
+- adicionado o parâmetro `hf_gate` (padrão `False`, comportamento original): realce de altas
+  frequências no gating, a inovação deste projeto (docs/decisoes.md, 2026-11-30). Com
+  `hf_gate=True`, o bloco calcula `act(u) * (u + gamma_hf * HP(u))`, com `HP(u) = u -
+  média 3x3(u)` fixo e `gamma_hf` por canal, inicializado em 0 (saída idêntica ao original
+  no início); `load_pretrained` aceita a ausência apenas dessas chaves no checkpoint.
 """
 # Estilo do código original mantido de propósito, para facilitar a comparação.
 # ruff: noqa: B006, PLR0402, UP034
@@ -18,13 +23,19 @@ import pickle
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from timm.layers import DropPath, trunc_normal_
+
+
+def high_pass(x):
+    """u - média 3x3 de u, sem contar o preenchimento: zero em regiões constantes."""
+    return x - F.avg_pool2d(x, 3, stride=1, padding=1, count_include_pad=False)
 
 
 class Block(nn.Module):
     def __init__(self, dim, mlp_ratio=3, kernel_size=7,
                  f12_bn=False, g_bn=True, dwconv2_bn=False, act=nn.ReLU,
-                 drop_path=0., layer_scale=1e-6):
+                 drop_path=0., layer_scale=1e-6, hf_gate=False):
         super().__init__()
         self.dwconv = ConvBN(dim, dim, kernel_size, 1, (kernel_size - 1) // 2, groups=dim, with_bn=True)
         self.f1 = ConvBN(dim, mlp_ratio * dim, 1, with_bn=f12_bn)
@@ -36,12 +47,17 @@ class Block(nn.Module):
                                   requires_grad=True) if layer_scale > 0 else None
         if drop_path > 0.:
             self.drop_path = DropPath(drop_path)
+        # Realce de altas frequências no gating (alteração deste projeto; começa desligado)
+        self.gamma_hf = nn.Parameter(torch.zeros(mlp_ratio * dim)) if hf_gate else None
 
     def forward(self, x):
         input = x
         x = self.dwconv(x)
         x = self.f1(x)
-        x = self.act(x) * (x)  # mecanismo de gating
+        if self.gamma_hf is None:
+            x = self.act(x) * (x)  # mecanismo de gating
+        else:
+            x = self.act(x) * (x + self.gamma_hf.view(1, -1, 1, 1) * high_pass(x))
         x = self.g(x)
         x = self.dwconv2(x)
         x = x.permute(0, 2, 3, 1)  # (N, C, H, W) -> (N, H, W, C)
@@ -75,7 +91,7 @@ class Model(nn.Module):
                  embed_dim=[32, 64, 128, 256], depths=[2, 2, 8, 2],
                  f12_bn=False, g_bn=False, dwconv2_bn=False, act=nn.ReLU, downsampler_act=nn.ReLU,
                  mlp_ratio=[4, 4, 4, 4], layer_scale=1e-6,
-                 drop_path_rate=0.0, kernel_size=7, block=None,
+                 drop_path_rate=0.0, kernel_size=7, block=None, hf_gate=False,
                  **kwargs):
         super().__init__()
         self.num_classes = num_classes
@@ -100,7 +116,7 @@ class Model(nn.Module):
             blocks = [
                 block(self.in_channel, mlp_ratio=mlp_ratio[i_layer], kernel_size=kernel_size,
                       f12_bn=f12_bn, g_bn=g_bn, dwconv2_bn=dwconv2_bn, act=act,
-                      drop_path=dpr[cur + i], layer_scale=layer_scale)
+                      drop_path=dpr[cur + i], layer_scale=layer_scale, hf_gate=hf_gate)
                 for i in range(depths[i_layer])]
             cur += depths[i_layer]
             stage = nn.Sequential(down_sampler, *blocks)
@@ -166,9 +182,27 @@ def load_pretrained(path, num_classes=1000, **kwargs):
     state_dict = {k: torch.from_numpy(np.ascontiguousarray(v)) for k, v in obj.item().items()}
 
     model = gmnet_s3(**kwargs)
-    model.load_state_dict(state_dict, strict=True)
+    # Estrito, exceto pelos `gamma_hf` (hf_gate=True), que não existem no checkpoint oficial
+    missing, unexpected = model.load_state_dict(state_dict, strict=False)
+    allowed = {k for k in model.state_dict() if k.endswith(".gamma_hf")}
+    if unexpected or set(missing) - allowed:
+        raise RuntimeError(f"checkpoint incompatível: faltam {sorted(set(missing) - allowed)}, "
+                           f"sobram {sorted(unexpected)}")
     if num_classes != 1000:
         model.head = nn.Linear(model.head.in_features, num_classes)
         trunc_normal_(model.head.weight, std=.02)
         nn.init.constant_(model.head.bias, 0)
     return model
+
+
+def hf_gate_summary(model):
+    """|gamma_hf| por estágio (mediana, média e máximo), para o critério do piloto."""
+    rows = []
+    for i, stage in enumerate(model.stages, start=1):
+        vals = [b.gamma_hf.detach().abs().flatten() for b in stage[1:]
+                if getattr(b, "gamma_hf", None) is not None]
+        if vals:
+            v = torch.cat(vals).float()
+            rows.append({"stage": i, "n": v.numel(), "median": v.median().item(),
+                         "mean": v.mean().item(), "max": v.max().item()})
+    return rows
