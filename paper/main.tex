@@ -15,7 +15,8 @@
 
 \begin{document}
 
-\title{Título do Artigo}
+% Título provisório.
+\title{Gating Orientado à Frequência na Classificação de Espécies Vegetais Nativas do Cerrado com Redes Neurais Leves}
 
 \author{\IEEEauthorblockN{Arthur Diehl Barroso}
 \IEEEauthorblockA{\textit{Departamento de Ciência da Computação} \\
@@ -31,26 +32,351 @@ Brasília, Brasil \\
 \end{abstract}
 
 \begin{IEEEkeywords}
-% palavras-chave
+Cerrado, classificação de imagens, redes neurais leves, mecanismos de gating, GmNet, ciência cidadã.
 \end{IEEEkeywords}
 
+% =====================================================================
 \section{Introdução}
-% Motivação, explicação do propósito e pergunta de pesquisa.
+% STATUS: parcial. Falta fechar com as contribuições finais.
 
+O Cerrado abriga uma flora diversa, e a identificação de espécies a partir de fotografias
+pode apoiar levantamentos de campo, educação ambiental e projetos de ciência cidadã.
+Plataformas como o iNaturalist \cite{inaturalist} reúnem um volume crescente de
+observações georreferenciadas e com identificação validada pela comunidade, o que torna
+viável montar conjuntos de dados regionais para a classificação automática de espécies.
+Para que esses modelos possam ser usados em dispositivos móveis, em campo, interessa
+avaliar redes neurais \emph{leves}, com poucos parâmetros e baixo custo computacional.
+
+Distinguir espécies vegetais em fotografias depende com frequência de detalhes finos,
+como a textura de folhas e cascas, a nervação e o contorno de flores e frutos, que
+correspondem a componentes de alta frequência da imagem. \citeonline{wang2026gmnet}
+argumentam que redes leves tendem a privilegiar componentes de baixa frequência e propõem
+o GmNet, uma arquitetura cujo mecanismo de \emph{gating} (multiplicação elemento a
+elemento) é analisado e projetado a partir do domínio da frequência para favorecer o
+aproveitamento de componentes de alta frequência.
+
+Este trabalho investiga experimentalmente se esse mecanismo traz benefícios em um
+domínio diferente do ImageNet, com poucos dados e classes de granularidade fina. A
+pergunta de pesquisa é: \emph{a incorporação do mecanismo de gating orientado à
+frequência do GmNet melhora o desempenho de redes neurais leves na classificação de
+imagens de espécies vegetais nativas do Cerrado?}
+
+Até o momento, as contribuições deste trabalho são: (i) um conjunto de dados de 30
+espécies nativas do Cerrado observadas no Distrito Federal, construído de forma
+reprodutível a partir do iNaturalist, com licença verificada foto a foto e validação da
+ocorrência nativa na Flora e Funga do Brasil \cite{floradobrasil393433}; e (ii) uma
+comparação, sob condições idênticas e com cinco sementes, entre o GmNet-S3 e a
+StarNet-S4 \cite{ma2024starnet}, modelo leve de porte semelhante que serve de baseline.
+% TODO: parágrafo final com o resultado principal e a organização do artigo.
+
+% =====================================================================
 \section{Trabalhos Relacionados}
-% Revisão do estado da arte (artigos da ICLR 2026).
-% (A bibliografia não pode ficar vazia: manter ao menos uma citação.)
-Este trabalho parte do GmNet \cite{wang2026gmnet}.
+% STATUS: cobre apenas o artigo de referência. Pendente: outros artigos da ICLR 2026
+% (até 4 no total, ver docs/decisoes.md) e, opcionalmente, uma revisão sistemática sobre
+% classificação de flora do Cerrado.
 
+\citeonline{wang2026gmnet} revisitam os mecanismos de \emph{gating}, isto é, a
+multiplicação elemento a elemento de dois ramos de uma rede, sob a ótica da frequência.
+O ponto de partida é o teorema da convolução: o produto elemento a elemento no domínio
+espacial corresponde à convolução no domínio da frequência,
+\begin{equation}
+  \mathcal{F}\{u \cdot v\} = U * V,
+  \label{eq:convolucao}
+\end{equation}
+em que $U$ e $V$ são as transformadas de Fourier de $u$ e $v$. Em particular, se o espectro
+de um sinal tem suporte em $[-\Omega, \Omega]$, o espectro do seu produto consigo mesmo tem
+suporte em $[-2\Omega, 2\Omega]$: a autoconvolução alarga o espectro. Os autores relacionam
+isso ao viés espectral das redes neurais, que aprendem padrões simples e de baixa
+frequência mais rapidamente do que detalhes de alta frequência, e observam que redes leves,
+convolucionais ou baseadas em \emph{transformers}, apresentam esse viés para baixas
+frequências.
+
+O artigo analisa também o papel da função de ativação no ramo de gating. Pela relação entre
+derivadas e decaimento do espectro, funções suaves (como GELU e Swish) têm conteúdo de alta
+frequência que decai rapidamente, enquanto funções com ``quinas'', como ReLU e ReLU6,
+decaem mais lentamente; a hipótese dos autores é que ativações não suaves incentivam a rede
+a reter e utilizar mais informação de alta frequência. Em experimentos com componentes de
+frequência filtrados por máscaras radiais, a variante com ReLU6 supera a variante com GELU
+nas altas frequências, embora os autores ressaltem que isso não implica, por si só,
+melhora da acurácia global.
+
+Dessa análise resulta o GmNet, cujo bloco combina duas convoluções em profundidade
+(\emph{depthwise}) $7\times 7$, duas convoluções $1\times 1$ e uma unidade de gating na
+forma mais simples, $\mathrm{ReLU6}(x)\cdot x$, em que os dois fatores derivam da mesma
+projeção. O GmNet é apresentado em quatro tamanhos (S1 a S4, de 3,7 a 17,0 M de
+parâmetros) e comparado no ImageNet-1K \cite{russakovsky2014imagenet} com diversas redes
+leves; o GmNet-S3, usado neste trabalho, tem 7,8 M de parâmetros e 1,2 G de FLOPs, com
+acurácia top-1 de 79,3\% \cite[Tabela 1]{wang2026gmnet}.
+% TODO: a introdução da versão arXiv v3 do GmNet cita 81,3% para o GmNet-S3, em conflito com
+% a Tabela 1 (79,3%). Conferir na versão final (OpenReview) antes de submeter.
+
+O GmNet deriva diretamente da StarNet \cite{ma2024starnet}, cujo código serve de base ao
+do GmNet. A StarNet também usa uma multiplicação elemento a elemento (a operação
+``\emph{star}''), mas entre duas projeções independentes, $\mathrm{ReLU6}(f_1(x))\cdot
+f_2(x)$. \citeonline{wang2026gmnet} argumentam que, por usar dois ramos com projeções
+independentes, a StarNet tem mais dificuldade em enfatizar sinais de alta frequência, e
+mostram que o GmNet-S3 supera a StarNet-S4 nas altas frequências com acurácia semelhante
+nas baixas. Por ser o antecessor direto do GmNet e ter porte comparável, a StarNet-S4 foi
+escolhida como baseline deste trabalho.
+
+% =====================================================================
 \section{Metodologia}
-% Hipótese, técnicas base e proposta de inovação.
-% Indicar o repositório: \url{https://github.com/Diehlgit/ProjetoFinalRNAP_UnB2026}
 
+\subsection{Hipótese}
+
+A hipótese investigada é que o mecanismo de gating orientado à frequência do GmNet melhora o
+desempenho de redes neurais leves na classificação de imagens de espécies vegetais nativas
+do Cerrado. A hipótese é avaliada comparando o GmNet-S3 com um baseline de porte
+semelhante, ambos com pré-treino no ImageNet-1K, com os mesmos dados, divisões e protocolo
+de avaliação (Seção~\ref{sec:comp1}).
+
+\subsection{Construção do conjunto de dados}
+\label{sec:dataset}
+
+As observações foram obtidas pela API do iNaturalist \cite{inaturalist}, restritas ao
+reino Plantae no Distrito Federal, com grau de pesquisa (\emph{research grade}), que
+exige concordância da comunidade na identificação da espécie e exclui plantas cultivadas, e
+criadas até 23/11/2026. Cada foto teve a licença verificada individualmente, aceitando-se
+CC0, CC-BY e CC-BY-NC; a atribuição de cada foto é preservada no manifesto do conjunto. As
+imagens foram baixadas no tamanho ``\emph{medium}'' do iNaturalist (lado maior de até 500
+pixels).
+
+A ocorrência nativa no Cerrado foi verificada na Flora e Funga do Brasil
+\cite{floradobrasil393433} (versão 393.433, com \emph{checksum} registrado): uma espécie é
+aceita quando consta como ``Nativa'' e tem o Cerrado entre os seus domínios
+fitogeográficos, sem exigência de endemismo. Quando o registro da espécie não traz
+informação de distribuição, ela é herdada dos táxons infraespecíficos aceitos (nativa
+apenas se todos forem nativos); nomes sem correspondência única vão para revisão manual,
+nunca para exclusão automática.
+
+Foram mantidas as espécies com pelo menos 50 observações elegíveis, com limite de 150
+observações por classe, sorteadas com semente fixa, para reduzir o desbalanceamento.
+Todas as fotos elegíveis de cada observação foram usadas. A Tabela~\ref{tab:funil} resume
+o funil de seleção.
+
+\begin{table}[t]
+  \centering
+  \caption{Funil de construção do conjunto de dados.}
+  \label{tab:funil}
+  \small
+  \begin{tabular}{lr}
+    \toprule
+    Etapa & Quantidade \\
+    \midrule
+    Observações retornadas pela API & 11.417 \\
+    Observações de espécie com foto elegível & 11.301 \\
+    Fotos elegíveis & 31.360 \\
+    Espécies & 1.301 \\
+    Espécies com $\geq 50$ observações & 35 \\
+    Espécies nativas do Cerrado (classes) & 30 \\
+    Observações finais ($\leq 150$ por classe) & 2.507 \\
+    Fotos finais & 6.267 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A divisão em treino, validação e teste (70/15/15) usa a \emph{observação} como unidade,
+de modo que fotos da mesma planta nunca aparecem em divisões diferentes, e é feita
+separadamente para cada espécie, garantindo ao menos uma observação de cada classe na
+validação e no teste. Observações com fotos quase idênticas (distância de Hamming
+$\leq 4$ entre \emph{hashes} perceptuais dHash de 64 bits) são agrupadas na mesma divisão;
+quase-duplicatas entre classes diferentes e cópias exatas foram descartadas (31 fotos). O
+resultado tem 1.753 observações (4.329 fotos) no treino, 377 (982) na validação e 377
+(956) no teste.
+
+\subsubsection*{Limitações e decisões motivadas por elas}
+
+\begin{itemize}
+  \item \emph{Volume de dados.} Restringir a coleta ao Distrito Federal deixa apenas 35
+  espécies com 50 ou mais observações. Usar somente fotos CC0 e CC-BY daria cerca de 1,6
+  mil observações no DF, insuficiente; por isso foram aceitas também fotos CC-BY-NC, o que
+  é compatível com o uso acadêmico e não comercial, sem redistribuição das imagens. No
+  conjunto final, 5.111 das 6.267 fotos são CC-BY-NC.
+  \item \emph{Classes pequenas e desbalanceadas.} As classes têm de 50 a 150 observações.
+  Por isso o macro-F1 é a métrica principal e a de seleção de modelos.
+  \item \emph{Critério de nativas.} Das 35 espécies candidatas, cinco foram excluídas por
+  não atenderem ao critério. Em um caso, \emph{Miconia fallax}, a fonte lista apenas a
+  Amazônia como domínio, embora registre ocorrência em estados do Brasil Central, entre
+  eles o DF; o critério foi aplicado como está, sem exceções \emph{ad hoc}.
+  \item \emph{Sobreposição de observadores.} Separar as divisões também por observador
+  poderia esvaziar classes dominadas por poucos observadores. A separação não foi imposta,
+  mas é relatada: em média, por classe, 66\% das observações de validação e 64\% das de
+  teste são de observadores que também contribuíram para o treino, o que pode tornar as
+  métricas otimistas em relação a fotos de observadores novos.
+  \item \emph{Reprodutibilidade.} Como o iNaturalist muda com o tempo, refazer a consulta
+  não reproduz o mesmo conjunto. O conjunto reportado é o congelado no manifesto do
+  repositório (identificadores, URLs, divisão e SHA-256 de cada foto), a partir do qual as
+  imagens podem ser baixadas e verificadas novamente.
+\end{itemize}
+
+\subsection{Modelos}
+
+Seja $z$ a saída da primeira convolução em profundidade do bloco e $f_1$, $f_2$, $g$
+convoluções $1\times 1$. O bloco da StarNet \cite{ma2024starnet} calcula
+\begin{equation}
+  y = x + \mathrm{DW}_2\big(g(\mathrm{ReLU6}(f_1(z)) \odot f_2(z))\big),
+  \label{eq:starnet}
+\end{equation}
+enquanto o bloco do GmNet \cite{wang2026gmnet} calcula
+\begin{equation}
+  y = x + \gamma \odot \mathrm{DW}_2\big(g(\mathrm{ReLU6}(f_1(z)) \odot f_1(z))\big),
+  \label{eq:gmnet}
+\end{equation}
+em que $\gamma$ é um fator de escala aprendido por canal (\emph{layer scale}) e há
+normalização em lote após $f_1$ e $\mathrm{DW}_2$. A diferença essencial está no gating:
+na StarNet os dois fatores vêm de projeções independentes; no GmNet, da mesma projeção.
+
+Os dois modelos foram usados com o código e os pesos ImageNet-1K oficiais. Os pesos foram
+verificados por \emph{checksum} e por um teste de sanidade em uma amostra de 200 imagens
+do ImageNet (uma a cada cinco classes), com a cabeça original de 1000 classes: top-1 de
+86,5\% para o GmNet-S3 e 94,5\% para a StarNet-S4 (no GmNet-S3, o controle com pesos
+aleatórios obteve 0\%). No
+caso do GmNet, o \emph{checkpoint} público só carrega com normalização em lote em $f_1$ e
+$\mathrm{DW}_2$, configuração que difere da função de construção do código público. Para
+o treino no Cerrado, a cabeça é substituída por uma camada linear de 30 saídas. A
+Tabela~\ref{tab:modelos} compara o porte dos modelos.
+
+\begin{table}[t]
+  \centering
+  \caption{Modelos comparados (cabeça de 1000 classes). A StarNet-S4 é o baseline.}
+  \label{tab:modelos}
+  \begin{tabular}{lccc}
+    \toprule
+    Modelo & Parâm. & FLOPs$^a$ & Top-1 IN-1K$^a$ \\
+    \midrule
+    StarNet-S4 & 7,48 M & 1,1 G & 78,4\% \\
+    GmNet-S3 & 7,82 M & 1,2 G & 79,3\% \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  {\footnotesize $^a$ Conforme \citeonline[Tabela 1]{wang2026gmnet}.
+  Parâmetros contados nos \emph{checkpoints}.\par}
+\end{table}
+
+\subsection{Comparação entre GmNet-S3 e StarNet-S4 com pré-treino}
+\label{sec:comp1}
+
+Os dois modelos partem dos pesos ImageNet-1K e passam por \emph{fine-tuning} com
+configurações idênticas, que diferem apenas no modelo (o que é verificado por um teste
+automatizado no repositório): 50 épocas, AdamW \cite{loshchilov2019adamw} com taxa de
+aprendizado $5\times10^{-4}$ e \emph{weight decay} de 0,05 (não aplicado a vieses,
+normalização em lote e $\gamma$), aquecimento linear de 5 épocas seguido de decaimento
+cosseno por passo até $10^{-6}$, lotes de 64 imagens, \emph{label smoothing} de 0,1
+\cite{szegedy2015rethinking} e precisão mista. No treino, usam-se recorte aleatório
+redimensionado para $224\times224$ (escala de 0,25 a 1) e espelhamento horizontal; na
+avaliação, redimensionamento do lado menor para 256 e recorte central de $224\times224$.
+
+As métricas são acurácia top-1, macro-F1 e acurácia balanceada, calculadas por foto e por
+observação; neste caso, as probabilidades das fotos de uma mesma observação são promediadas.
+Em cada execução, o \emph{checkpoint} escolhido é o de maior macro-F1 por foto na
+validação, e o teste é avaliado uma única vez, com esse \emph{checkpoint}. Cada modelo foi
+treinado com cinco sementes (2026 a 2030), as mesmas para os dois.
+
+Essa comparação responde se o GmNet é competitivo com um baseline leve de porte semelhante
+no domínio do Cerrado, mas \emph{não isola} o efeito do gating: além da forma do gating
+(Eqs.~\ref{eq:starnet} e~\ref{eq:gmnet}), os modelos diferem em larguras e profundidades
+(GmNet-S3: profundidades [3, 3, 8, 3]; StarNet-S4: [3, 3, 12, 5]), no uso de normalização
+em lote e \emph{layer scale} no bloco e na receita de pré-treino no ImageNet.
+
+\subsection{Reprodutibilidade}
+
+O código, as configurações, os manifestos do conjunto de dados e os notebooks com as
+saídas das execuções estão disponíveis em
+\url{https://github.com/Diehlgit/ProjetoFinalRNAP_UnB2026}. Os experimentos foram
+executados no Google Colab (GPU NVIDIA Tesla T4) a partir de \emph{commits} identificados
+do repositório, e cada execução registra o \emph{commit}, as versões dos pacotes, a GPU e
+a semente.
+
+% =====================================================================
 \section{Experimentos}
-% Organização dos experimentos e análise dos resultados.
 
+\subsection{GmNet-S3 e StarNet-S4}
+
+A Tabela~\ref{tab:resultados} apresenta as métricas no conjunto de teste, em média e
+desvio padrão sobre as cinco sementes. O GmNet-S3 obteve médias maiores em todas as
+métricas, com diferenças de 1,4 a 1,7 pontos percentuais por foto e de 0,7 a 0,8 pontos
+por observação. Também apresentou menor variação entre sementes: o desvio padrão do
+macro-F1 por foto foi de 0,6 ponto, contra 1,2 da StarNet-S4.
+
+\begin{table}[t]
+  \centering
+  \caption{Resultados no teste (\%, média $\pm$ desvio padrão em 5 sementes).}
+  \label{tab:resultados}
+  \begin{tabular}{llcc}
+    \toprule
+    Nível & Métrica & StarNet-S4 & GmNet-S3 \\
+    \midrule
+    Foto & Top-1 & $82{,}1 \pm 1{,}5$ & $\mathbf{83{,}7} \pm 0{,}6$ \\
+         & Macro-F1 & $83{,}6 \pm 1{,}2$ & $\mathbf{85{,}1} \pm 0{,}6$ \\
+         & Acur. bal. & $83{,}2 \pm 1{,}0$ & $\mathbf{84{,}9} \pm 0{,}8$ \\
+    \midrule
+    Observação & Top-1 & $92{,}0 \pm 1{,}5$ & $\mathbf{92{,}8} \pm 0{,}5$ \\
+         & Macro-F1 & $92{,}0 \pm 1{,}6$ & $\mathbf{92{,}7} \pm 0{,}5$ \\
+         & Acur. bal. & $91{,}7 \pm 1{,}6$ & $\mathbf{92{,}5} \pm 0{,}4$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Como as duas redes foram treinadas com as mesmas sementes, as diferenças podem ser
+comparadas semente a semente. No macro-F1 por foto, o GmNet-S3 superou a StarNet-S4 nas
+cinco sementes, com diferenças entre $+0{,}1$ e $+3{,}6$ pontos (média de $+1{,}4$). Por
+observação, o sinal varia: o GmNet-S3 foi superior em quatro das cinco sementes no
+macro-F1, com diferenças entre $-1{,}3$ e $+3{,}6$ pontos (média de $+0{,}7$). Parte da
+diferença média e da maior variação da StarNet-S4 vem de uma única execução (semente 2028),
+cujo macro-F1 por foto no teste foi de 81,6\%; sem ela, a StarNet-S4 teria média de
+$84{,}2 \pm 0{,}2\%$ nessa métrica, ainda abaixo do GmNet-S3.
+
+Com cinco sementes, essas diferenças são pequenas, da ordem da variação entre execuções, e
+não foram submetidas a um teste estatístico formal. Por isso, e porque a comparação não
+isola o gating (Seção~\ref{sec:comp1}), os dois modelos são tratados como
+\emph{comparáveis} no conjunto de dados do Cerrado, com vantagem numérica consistente,
+mas não estabelecida, para o GmNet-S3. Essa equivalência é obtida com custo semelhante: o
+GmNet-S3 tem 4,5\% mais parâmetros e cerca de 0,1 G FLOPs a mais que a StarNet-S4
+(Tabela~\ref{tab:modelos}), e o tempo médio por época de treino na T4 foi semelhante (38~s
+contra 37~s na semente 2026).
+% TODO: teste estatístico pareado (pendente em docs/decisoes.md).
+
+Em ambos os modelos, a avaliação por observação, que combina as fotos de uma mesma planta,
+eleva o macro-F1 em cerca de 8 pontos em relação à avaliação por foto, o que indica que
+fotos diferentes de uma mesma observação trazem informação complementar (por exemplo,
+hábito, folhas e flores). Na análise por classe da semente 2026, as classes mais difíceis
+foram as mesmas nos dois modelos: \emph{Qualea parviflora} teve o menor F1 por foto no
+teste (0,56 no GmNet-S3 e 0,58 na StarNet-S4), e \emph{Qualea grandiflora} e
+\emph{Eugenia dysenterica} também ficaram entre as quatro piores. A presença das duas
+espécies de \emph{Qualea} entre as mais difíceis sugere confusão entre espécies
+congêneres, hipótese que ainda deve ser verificada nas matrizes de confusão.
+% TODO: figura com curvas de validação e/ou matriz de confusão; análise de erros.
+
+% =====================================================================
 \section{Conclusões}
-% O objetivo foi atingido? Como? Reforçar o resultado principal.
+% STATUS: parcial. Falta responder à pergunta de pesquisa.
+
+Este trabalho construiu um conjunto de dados reprodutível de 30 espécies nativas do
+Cerrado a partir de observações do iNaturalist no Distrito Federal, com licença
+verificada foto a foto e validação da ocorrência nativa em fonte oficial, e comparou o
+GmNet-S3 com a StarNet-S4 sob condições experimentais idênticas. Com pré-treino no
+ImageNet-1K, o GmNet-S3 atingiu macro-F1 de $85{,}1 \pm 0{,}6\%$ por foto e
+$92{,}7 \pm 0{,}5\%$ por observação no teste, desempenho igual ou ligeiramente superior ao
+do baseline, com porte semelhante e menor variação entre sementes.
+
+Esse resultado mostra que o GmNet é competitivo em um domínio de granularidade fina e com
+poucos dados, mas ainda não permite atribuir a diferença ao mecanismo de gating, uma vez
+que os modelos diferem também em outros aspectos da arquitetura e do pré-treino.
+% TODO: resposta à pergunta de pesquisa.
+
+Isolar a contribuição do gating exigiria uma ablação, isto é, comparar o GmNet-S3 com e
+sem a multiplicação no bloco. Como não há pesos ImageNet de um GmNet sem gating, e
+retirar o gating de uma rede pré-treinada com ele mediria o efeito de removê-lo de uma rede
+adaptada a ele, essa comparação teria de ser feita com treino do zero, o que exige muito
+mais dados e recursos computacionais do que os disponíveis neste trabalho. Ampliar a coleta
+não resolveria a falta de dados: um levantamento com os mesmos filtros mostrou que,
+estendendo a consulta do DF a Goiás, Mato Grosso e Mato Grosso do Sul, apenas 10 espécies
+nativas do Cerrado atingem 150 observações elegíveis, e as 30 classes do conjunto atual
+passam de 2.871 para 4.314 observações. A ablação com treino do zero, em um conjunto de
+dados maior (por exemplo, abrangendo todo o bioma), fica como trabalho futuro.
+% TODO: outros trabalhos futuros (ex.: espectro das ativações com e sem gating, separação
+% por observador).
 
 \bibliography{references}
 
