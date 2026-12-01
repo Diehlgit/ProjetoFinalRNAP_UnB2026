@@ -28,16 +28,23 @@ Brasília, Brasil \\
 \maketitle
 
 \begin{abstract}
-% Resumo: escrever ao final, após os experimentos.
+O GmNet (ICLR 2026) explora o mecanismo de \emph{gating} de redes neurais leves a partir
+do domínio da frequência, favorecendo o reconhecimento de características de alta frequência, como
+texturas e bordas. Este trabalho investiga se esse mecanismo traz benefícios na
+classificação de espécies vegetais nativas do Cerrado. Para isso, foi construído um conjunto de dados reprodutível de 30 espécies
+observadas no Distrito Federal. Após o \emph{fine-tuning} em cima do conjunto de dados, o GmNet-S3,
+apresenta performace ligeiramente superior ao \emph{baseline} (macro-F1 por foto de 85,1\% e 83,6\% no teste).
+Por fim, um último teste mostra que em imagens filtradas em diferentes frequências,
+o GmNet-S3 preserva mais desempenho quando restam apenas as frequências médias e altas (F1
+relativo médio de 0,359 contra 0,317), sem ser mais afetado pela remoção delas.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Cerrado, classificação de imagens, redes neurais leves, mecanismos de gating, GmNet, ciência cidadã.
+Cerrado, classificação de imagens, redes neurais leves, mecanismos de gating, GmNet.
 \end{IEEEkeywords}
 
 % =====================================================================
 \section{Introdução}
-% STATUS: parcial. Falta fechar com as contribuições finais.
 
 O Cerrado abriga uma flora diversa, e a identificação de espécies a partir de fotografias
 pode apoiar levantamentos de campo, educação ambiental e projetos de ciência cidadã.
@@ -45,13 +52,17 @@ Plataformas como o iNaturalist \cite{inaturalist} reúnem um volume crescente de
 observações georreferenciadas e com identificação validada pela comunidade, o que torna
 viável montar conjuntos de dados regionais para a classificação automática de espécies.
 Para que esses modelos possam ser usados em dispositivos móveis, em campo, interessa
-avaliar redes neurais \emph{leves}, com poucos parâmetros e baixo custo computacional.
+avaliar redes neurais \emph{leves}, buscando reduzir o número de parâmetros e o custo computacional.
 
-Distinguir espécies vegetais em fotografias depende com frequência de detalhes finos,
-como a textura de folhas e cascas, a nervação e o contorno de flores e frutos, que
-correspondem a componentes de alta frequência da imagem. \citeonline{wang2026gmnet}
+A análise de frequência pode ser usada para distinguir espécies vegetais por seus
+detalhes finos. Em descritores de Fourier do contorno da folha, os termos de baixa
+frequência capturam a forma global e os de alta frequência, os detalhes mais finos
+\cite{waldchen2018plant}. O mesmo raciocínio vale para a imagem como um todo: a textura
+de folhas e cascas, a nervação e o contorno de flores e frutos são variações de
+intensidade em pequenas escalas espaciais e, portanto, correspondem a componentes de
+alta frequência. \citeonline{wang2026gmnet}
 argumentam que redes leves tendem a privilegiar componentes de baixa frequência e propõem
-o GmNet, uma arquitetura cujo mecanismo de \emph{gating} (multiplicação elemento a
+o GmNet: uma arquitetura cujo mecanismo de \emph{gating} (multiplicação elemento a
 elemento) é analisado e projetado a partir do domínio da frequência para favorecer o
 aproveitamento de componentes de alta frequência.
 
@@ -61,22 +72,28 @@ pergunta de pesquisa é: \emph{a incorporação do mecanismo de gating orientado
 frequência do GmNet melhora o desempenho de redes neurais leves na classificação de
 imagens de espécies vegetais nativas do Cerrado?}
 
-Até o momento, as contribuições deste trabalho são: (i) um conjunto de dados de 30
-espécies nativas do Cerrado observadas no Distrito Federal, construído de forma
-reprodutível a partir do iNaturalist, com licença verificada foto a foto e validação da
-ocorrência nativa na Flora e Funga do Brasil \cite{floradobrasil393433}; (ii) uma
-comparação, sob condições idênticas e com cinco sementes, entre o GmNet-S3 e a
-StarNet-S4 \cite{ma2024starnet}, modelo leve de porte semelhante que serve de baseline; e
-(iii) uma análise da sensibilidade dos dois modelos, após o \emph{fine-tuning}, à remoção
-de faixas de frequência das imagens, que verifica nos dados do Cerrado o comportamento
+As contribuições deste trabalho são duas. A primeira é a aplicação do GmNet a um domínio
+novo, a classificação de espécies nativas do Cerrado, o que inclui a construção de um
+conjunto de dados de 30 espécies observadas no Distrito Federal, reprodutível a partir do
+iNaturalist, com licença verificada foto a foto e ocorrência nativa validada na Flora e
+Funga do Brasil \cite{floradobrasil393433}, e a comparação, sob condições idênticas entre o
+GmNet-S3 e o StarNet-S4 \cite{ma2024starnet}, modelo leve de porte semelhante que serve de baseline.
+A segunda é uma análise da sensibilidade dos dois modelos, após o \emph{fine-tuning},
+à remoção de faixas de frequência das imagens, que verifica nos dados do Cerrado o comportamento
 espectral que motiva o GmNet.
-% TODO: parágrafo final com o resultado principal e a organização do artigo.
+
+Os dois modelos alcançam desempenho comparável, com vantagem pequena e consistente para o
+GmNet-S3 (macro-F1 por foto de 85,1\% contra 83,6\%). A análise de frequências mostra uma
+diferença que a acurácia não revela: quando restam apenas as frequências médias e altas, o
+GmNet-S3 preserva mais desempenho que a StarNet-S4, sem depender mais delas quando são
+removidas. A Seção~\ref{sec:relacionados} resume o GmNet e a StarNet; a
+Seção~\ref{sec:metodologia} descreve a construção do conjunto de dados, os modelos e o
+procedimento experimental; a Seção~\ref{sec:experimentos} apresenta os resultados; e a
+Seção~\ref{sec:conclusoes} discute as conclusões, as limitações e os trabalhos futuros.
 
 % =====================================================================
 \section{Trabalhos Relacionados}
-% STATUS: cobre apenas o artigo de referência. Pendente: outros artigos da ICLR 2026
-% (até 4 no total, ver docs/decisoes.md) e, opcionalmente, uma revisão sistemática sobre
-% classificação de flora do Cerrado.
+\label{sec:relacionados}
 
 \citeonline{wang2026gmnet} revisitam os mecanismos de \emph{gating}, isto é, a
 multiplicação elemento a elemento de dois ramos de uma rede, sob a ótica da frequência.
@@ -86,10 +103,12 @@ espacial corresponde à convolução no domínio da frequência,
   \mathcal{F}\{u \cdot v\} = U * V,
   \label{eq:convolucao}
 \end{equation}
-em que $U$ e $V$ são as transformadas de Fourier de $u$ e $v$. Em particular, se o espectro
-de um sinal tem suporte em $[-\Omega, \Omega]$, o espectro do seu produto consigo mesmo tem
-suporte em $[-2\Omega, 2\Omega]$: a autoconvolução alarga o espectro. Os autores relacionam
-isso ao viés espectral das redes neurais, que aprendem padrões simples e de baixa
+em que $U$ e $V$ são as transformadas de Fourier de $u$ e $v$.
+
+Em particular, se o espectro de um sinal tem suporte em $[-\Omega, \Omega]$,
+o espectro do seu produto consigo mesmo tem suporte em $[-2\Omega, 2\Omega]$:
+a autoconvolução alarga o espectro. Os autores relacionam isso ao viés espectral
+das redes neurais, que aprendem padrões simples e de baixa
 frequência mais rapidamente do que detalhes de alta frequência, e observam que redes leves,
 convolucionais ou baseadas em \emph{transformers}, apresentam esse viés para baixas
 frequências.
@@ -124,6 +143,7 @@ escolhida como baseline deste trabalho.
 
 % =====================================================================
 \section{Metodologia}
+\label{sec:metodologia}
 
 \subsection{Hipótese}
 
@@ -141,19 +161,17 @@ frequência (Seção~\ref{sec:freq}).
 
 As observações foram obtidas pela API do iNaturalist \cite{inaturalist}, restritas ao
 reino Plantae no Distrito Federal, com grau de pesquisa (\emph{research grade}), que
-exige concordância da comunidade na identificação da espécie e exclui plantas cultivadas, e
-criadas até 23/11/2026. Cada foto teve a licença verificada individualmente, aceitando-se
-CC0, CC-BY e CC-BY-NC; a atribuição de cada foto é preservada no manifesto do conjunto. As
-imagens foram baixadas no tamanho ``\emph{medium}'' do iNaturalist (lado maior de até 500
-pixels).
+exige concordância da comunidade na identificação da espécie e exclui plantas cultivadas,
+e acumula registros criados até 23/11/2026. Cada foto teve a licença verificada individualmente,
+aceitando-se CC0, CC-BY e CC-BY-NC. As imagens foram baixadas no tamanho ``\emph{medium}'' do iNaturalist
+(lado maior de até 500 pixels).
 
 A ocorrência nativa no Cerrado foi verificada na Flora e Funga do Brasil
-\cite{floradobrasil393433} (versão 393.433, com \emph{checksum} registrado): uma espécie é
-aceita quando consta como ``Nativa'' e tem o Cerrado entre os seus domínios
+\cite{floradobrasil393433} (versão 393.433). As espécies são
+aceitas quando constam como ``Nativa'' e tem o Cerrado entre os seus domínios
 fitogeográficos, sem exigência de endemismo. Quando o registro da espécie não traz
 informação de distribuição, ela é herdada dos táxons infraespecíficos aceitos (nativa
-apenas se todos forem nativos); nomes sem correspondência única vão para revisão manual,
-nunca para exclusão automática.
+apenas se todos forem nativos).
 
 Foram mantidas as espécies com pelo menos 50 observações elegíveis, com limite de 150
 observações por classe, sorteadas com semente fixa, para reduzir o desbalanceamento.
@@ -195,15 +213,10 @@ resultado tem 1.753 observações (4.329 fotos) no treino, 377 (982) na validaç
 \begin{itemize}
   \item \emph{Volume de dados.} Restringir a coleta ao Distrito Federal deixa apenas 35
   espécies com 50 ou mais observações. Usar somente fotos CC0 e CC-BY daria cerca de 1,6
-  mil observações no DF, insuficiente; por isso foram aceitas também fotos CC-BY-NC, o que
-  é compatível com o uso acadêmico e não comercial, sem redistribuição das imagens. No
-  conjunto final, 5.111 das 6.267 fotos são CC-BY-NC.
+  mil observações no DF. Por isso foram aceitas também fotos CC-BY-NC.
+  No conjunto final, 5.111 das 6.267 fotos são CC-BY-NC.
   \item \emph{Classes pequenas e desbalanceadas.} As classes têm de 50 a 150 observações.
   Por isso o macro-F1 é a métrica principal e a de seleção de modelos.
-  \item \emph{Critério de nativas.} Das 35 espécies candidatas, cinco foram excluídas por
-  não atenderem ao critério. Em um caso, \emph{Miconia fallax}, a fonte lista apenas a
-  Amazônia como domínio, embora registre ocorrência em estados do Brasil Central, entre
-  eles o DF; o critério foi aplicado como está, sem exceções \emph{ad hoc}.
   \item \emph{Sobreposição de observadores.} Separar as divisões também por observador
   poderia esvaziar classes dominadas por poucos observadores. A separação não foi imposta,
   mas é relatada: em média, por classe, 66\% das observações de validação e 64\% das de
@@ -264,9 +277,8 @@ Tabela~\ref{tab:modelos} compara o porte dos modelos.
 \label{sec:comp1}
 
 Os dois modelos partem dos pesos ImageNet-1K e passam por \emph{fine-tuning} com
-configurações idênticas, que diferem apenas no modelo (o que é verificado por um teste
-automatizado no repositório): 50 épocas, AdamW \cite{loshchilov2019adamw} com taxa de
-aprendizado $5\times10^{-4}$ e \emph{weight decay} de 0,05 (não aplicado a vieses,
+configurações idênticas, que diferem apenas no modelo. 50 épocas, AdamW \cite{loshchilov2019adamw}
+com taxa de aprendizado $5\times10^{-4}$ e \emph{weight decay} de 0,05 (não aplicado a vieses,
 normalização em lote e $\gamma$), aquecimento linear de 5 épocas seguido de decaimento
 cosseno por passo até $10^{-6}$, lotes de 64 imagens, \emph{label smoothing} de 0,1
 \cite{szegedy2015rethinking} e precisão mista. No treino, usam-se recorte aleatório
@@ -277,7 +289,9 @@ As métricas são acurácia top-1, macro-F1 e acurácia balanceada, calculadas p
 observação; neste caso, as probabilidades das fotos de uma mesma observação são promediadas.
 Em cada execução, o \emph{checkpoint} escolhido é o de maior macro-F1 por foto na
 validação, e o teste é avaliado uma única vez, com esse \emph{checkpoint}. Cada modelo foi
-treinado com cinco sementes (2026 a 2030), as mesmas para os dois.
+treinado com cinco sementes (2026 a 2030), as mesmas para os dois. A receita é a mesma
+para os dois modelos e não foi ajustada para nenhum deles, o que garante condições
+idênticas, mas pode favorecer um deles.
 
 Essa comparação responde se o GmNet é competitivo com um baseline leve de porte semelhante
 no domínio do Cerrado, mas \emph{não isola} o efeito do gating: além da forma do gating
@@ -288,19 +302,17 @@ em lote e \emph{layer scale} no bloco e na receita de pré-treino no ImageNet.
 \subsection{Análise de sensibilidade a frequências}
 \label{sec:freq}
 
-Os modelos treinados na Seção~\ref{sec:comp1} (cinco sementes cada, com o
-\emph{checkpoint} selecionado na validação) são avaliados, sem novo treino, nas imagens de
-teste filtradas. O protocolo foi fixado antes de os resultados serem observados. Após o
-pré-processamento de avaliação, cada canal da imagem de $224\times224$ pixels é
-transformado por FFT 2D e multiplicado por uma máscara circular ideal de raio $r$, em
-índices de frequência (ciclos por imagem; $r = 112$ corresponde à frequência de Nyquist
-em cada eixo). O filtro \emph{low-pass} mantém apenas as frequências de raio até $r$; o
-\emph{high-pass} remove essas frequências, mas preserva a média de cada canal, para que a imagem
-não se reduza a um quadro uniforme. Usam-se $r \in \{4, 8, 16, 32, 64, 112\}$, o filtro é
-aplicado no espaço de pixels, antes da normalização, e os valores não são recortados
+Os modelos treinados na Seção~\ref{sec:comp1} são avaliados nas imagens de
+teste filtradas. Após o pré-processamento de avaliação, cada canal da imagem de
+$224\times224$ pixels é transformado por FFT 2D e multiplicado por uma máscara circular
+ideal de raio $r$, em índices de frequência (ciclos por imagem; $r = 112$ corresponde à
+frequência de Nyquist em cada eixo). O filtro \emph{low-pass} mantém apenas as frequências
+de raio até $r$; o \emph{high-pass} remove essas frequências, mas preserva a média de cada canal,
+para que a imagem não se reduza a um quadro uniforme. Usam-se $r \in \{4, 8, 16, 32, 64, 112\}$,
+o filtro é aplicado no espaço de pixels, antes da normalização, e os valores não são recortados
 depois dele, o que reintroduziria frequências removidas. Com $r = 16$, por exemplo, o
-\emph{high-pass} conserva apenas estruturas com período menor que cerca de 14 pixels, como
-texturas, nervuras e bordas.
+\emph{high-pass} conserva apenas estruturas com período menor que 14 pixels na imagem de entrada
+(224 × 224), como texturas e nervuras.
 
 A medida principal é o macro-F1 por foto na imagem filtrada dividido pelo macro-F1 na
 imagem original (F1 relativo), calculado em cada execução e resumido pela média e pelo
@@ -316,14 +328,16 @@ apenas ao gating.
 O código, as configurações, os manifestos do conjunto de dados e os notebooks com as
 saídas das execuções estão disponíveis em
 \url{https://github.com/Diehlgit/ProjetoFinalRNAP_UnB2026}. Os experimentos foram
-executados no Google Colab (GPU NVIDIA Tesla T4) a partir de \emph{commits} identificados
-do repositório, e cada execução registra o \emph{commit}, as versões dos pacotes, a GPU e
-a semente. A análise de frequências foi executada na CPU do Colab, sem precisão mista;
-nessas condições, a avaliação sem filtro reproduz as métricas de teste do treino com
+executados no Google Colab (GPU NVIDIA Tesla T4) e cada execução registra as versões
+dos pacotes, a GPU e a semente.
+
+A análise de frequências foi executada na CPU do Colab, sem precisão mista.
+Nessas condições, a avaliação sem filtro reproduz as métricas de teste do treino com
 diferença máxima de 0,5 ponto percentual por execução.
 
 % =====================================================================
 \section{Experimentos}
+\label{sec:experimentos}
 
 \subsection{GmNet-S3 e StarNet-S4}
 
@@ -376,10 +390,22 @@ fotos diferentes de uma mesma observação trazem informação complementar (por
 hábito, folhas e flores). Na análise por classe da semente 2026, as classes mais difíceis
 foram as mesmas nos dois modelos: \emph{Qualea parviflora} teve o menor F1 por foto no
 teste (0,56 no GmNet-S3 e 0,58 na StarNet-S4), e \emph{Qualea grandiflora} e
-\emph{Eugenia dysenterica} também ficaram entre as quatro piores. A presença das duas
-espécies de \emph{Qualea} entre as mais difíceis sugere confusão entre espécies
-congêneres, hipótese que ainda deve ser verificada nas matrizes de confusão.
-% TODO: figura com curvas de validação e/ou matriz de confusão; análise de erros.
+\emph{Eugenia dysenterica} também ficaram entre as quatro piores.
+
+Para analisar os erros, as matrizes de confusão de teste do GmNet-S3 nas cinco sementes
+foram somadas (777 erros em 4.780 predições por foto). Os erros quase não seguem a
+taxonomia: 4,0\% caem em uma espécie do mesmo gênero e 7,9\% em uma da mesma família,
+pouco acima dos 5,6\% esperados se os erros de cada classe se distribuíssem ao acaso entre
+as demais. Os pares mais confundidos são de famílias diferentes: \emph{Caryocar
+brasiliense} e \emph{Qualea grandiflora} (49 confusões, somados os dois sentidos),
+\emph{E. dysenterica} e \emph{Q. parviflora} (38) e \emph{Kielmeyera coriacea} e
+\emph{Q. grandiflora} (25), enquanto as duas espécies de \emph{Qualea} se confundem 16
+vezes. \emph{Q. parviflora}, a classe mais difícil (50\% das fotos erradas), é confundida
+sobretudo com \emph{E. dysenterica}. Essas espécies têm em comum serem árvores ou arbustos
+do cerrado, segundo a forma de vida registrada na Flora e Funga do Brasil, o que sugere que
+a dificuldade está na semelhança de folhagem entre espécies lenhosas, e não no
+parentesco. A exceção são as palmeiras (Arecaceae), em que 42\% dos erros ficam na família,
+principalmente de \emph{Syagrus flexuosa} para \emph{S. comosa}.
 
 \subsection{Sensibilidade a frequências}
 
@@ -437,9 +463,9 @@ GmNet-S3 fica à frente, e em $r = 4$, com os dois modelos perto do acaso, a Sta
 
 A comparação entre os dois filtros orienta a interpretação. Se o GmNet-S3 apenas tolerasse
 melhor imagens fora da distribuição de treino, a vantagem apareceria de forma semelhante
-nos dois filtros; ela se concentra no \emph{high-pass}. E se ele dependesse mais das altas
-frequências, perderia mais desempenho quando elas são removidas, o que o \emph{low-pass} não
-mostra. Assim, o GmNet-S3 extrai mais informação discriminativa das faixas médias e altas
+nos dois filtros, no entanto, ela se concentra no \emph{high-pass}. Por outro lado, se ele dependesse
+mais das altas frequências, perderia mais desempenho quando elas são removidas, o que o \emph{low-pass}
+não mostra. Assim, o GmNet-S3 extrai mais informação discriminativa das faixas médias e altas
 quando elas são a única informação disponível, sem depender mais delas do que a
 StarNet-S4. Esse é o comportamento que \citeonline{wang2026gmnet} relatam no ImageNet,
 melhor desempenho nas altas frequências e semelhante nas baixas, agora observado após o
@@ -454,6 +480,7 @@ essas diferenças por espécie são ruidosas e não foram exploradas além disso
 
 % =====================================================================
 \section{Conclusões}
+\label{sec:conclusoes}
 
 Este trabalho construiu um conjunto de dados reprodutível de 30 espécies nativas do
 Cerrado a partir de observações do iNaturalist no Distrito Federal, com licença
@@ -471,11 +498,11 @@ A análise de sensibilidade a frequências acrescenta uma diferença que a acur�
 mostra: quando as baixas frequências são removidas, o GmNet-S3 preserva mais desempenho
 que a StarNet-S4 (F1 relativo médio de 0,359 contra 0,317, com vantagem nas cinco
 sementes), enquanto a remoção das altas frequências afeta os dois de forma semelhante. O
-GmNet-S3 aproveita melhor a informação das faixas médias e altas, como texturas e bordas,
+GmNet-S3 aproveita melhor a informação das faixas médias e altas, como texturas e e nervações,
 sem depender mais dela, o que reproduz no domínio do Cerrado o comportamento relatado por
 \citeonline{wang2026gmnet} no ImageNet. Quanto à pergunta de pesquisa, os resultados são
-compatíveis com a hipótese, mas não a confirmam: o GmNet-S3 usa a informação espectral
-de forma diferente e mais eficaz nas altas frequências, com ganho pequeno e não
+compatíveis com a hipótese, mas não necessariamente a confirmam: o GmNet-S3 usa a informação
+espectral de forma diferente e mais eficaz nas altas frequências, com ganho pequeno e não
 estabelecido estatisticamente no desempenho global, e essa diferença não pode ser
 atribuída apenas ao mecanismo de gating.
 
@@ -488,8 +515,10 @@ não resolveria a falta de dados: um levantamento com os mesmos filtros mostrou 
 estendendo a consulta do DF a Goiás, Mato Grosso e Mato Grosso do Sul, apenas 10 espécies
 nativas do Cerrado atingem 150 observações elegíveis, e as 30 classes do conjunto atual
 passam de 2.871 para 4.314 observações. O treinamento do zero, em um conjunto de
-dados maior (por exemplo, abrangendo todo o bioma), fica como trabalho futuro.
-% TODO: outros trabalhos futuros (ex.: espectro das ativações com e sem gating).
+dados maior (por exemplo, abrangendo todo o bioma), fica como trabalho futuro. Outra
+direção é examinar o mecanismo por dentro: medir o espectro das ativações antes e depois
+da multiplicação do gating nos modelos treinados indicaria se o alargamento espectral
+previsto pela Eq.~\ref{eq:convolucao} de fato ocorre nos dados do Cerrado.
 
 \bibliography{references}
 
